@@ -1,0 +1,594 @@
+TW STOCK INTELLIGENCE AGENT (TSIA)
+台股 AI 投資研究 Agent — Codex 開發計畫
+版本 1.0 | 2026-12-22 | 繁體中文
+文件性質：開發基準與驗收規格，不是已完成的程式或實證有效的交易策略
+
+================================================================
+00. Codex 執行總則
+================================================================
+目標：建立一套可重現、可稽核、可回測的台股 AI 投資研究系統，輸入大盤或個股，
+輸出技術、籌碼、基本、產業及總經分析，以及四個投資週期的獨立研究建議。
+核心差異化：戴維斯雙擊／雙殺的形成前兆、估值情境、事後歸因及可驗證預警。
+MVP 為本機使用的盤後研究工具；不交易、不接下單 API、不管理真實資產。
+第一個任務只做 M00，完成驗收後停下，等使用者授權 M01；不要一次生成整套未驗證系統。
+使用者可指定後續里程碑。不得以預設買入建議掩蓋資料不足或錯誤。
+首版涵蓋 TWSE 上市與 TPEx 上櫃普通股，以及加權指數和櫃買指數；ETF、權證、
+興櫃、期貨下單、海外股票為後續擴充（期貨資料可作市場研究）。
+資料不足的股票仍應留在 universe，但標示不可評估，不靜默刪除。
+此文件中評分權重、視窗、門檻皆為初始設計假設，不是已最佳化的投資策略。
+所有門檻放在設定檔，產出要附 schema_version、config_version、model_version。
+
+================================================================
+01. 使用者需求與決策週期
+================================================================
+REQ-01 大盤：判斷多空、盤整、風險升高、資金集中程度與產業輪動。
+REQ-02 個股：輸入股票代號或名稱，識別交易所，顯示多維面向。
+REQ-03 全市場掃描：候選清單、雙擊前兆清單、雙殺風險清單、自選股。
+REQ-04 獨立輸出四個週期，不以長期看多代替當沖訊號。
+    ULTRA_SHORT 極短期 = 盤中當沖至未來第3個交易日。
+      盤後版子模式 NEXT_SESSION（下一交易日觀察，而非即時當沖）。
+      盤中子模式 INTRADAY 需有合法即時數據、足夠新鮮度與回放測試才能開啟。
+    SHORT 短期 = 第4個交易日起至約4週（約20交易日）。
+    MEDIUM 中期 = 超過4週至6個月（約21–126交易日）。
+    LONG 長期 = 超過6個月至24個月（約127–504交易日），
+      超過24個月可出研究敘述，無足量資料不作量化績效保證。
+    每週期都有可配置的固定回測期限，如 NEXT_SESSION=1、SHORT=10、
+    MEDIUM=63、LONG=252，明確說明期末與退場行為。
+REQ-05 分析理由：依據/反證、資料截至時間、判斷失效條件、情境與風險。
+REQ-06 可追蹤預測：保存每次分析不可覆寫的 snapshot，日後檢驗。
+REQ-07 新資料進入後重算，可比較昨日與今日評分變動及原因。
+REQ-08 允許使用者提供資料（CSV/財報），校驗 schema 與發佈時間；不得捏造。
+REQ-09 研究輸出採偏多觀察 / 中性等待 / 偏空避險觀察 / 資料不足不可評估；
+    可提供條件式區間、觸發與風險，禁止聲稱保證獲利。
+REQ-10 任務成功的定義：資料與計算正確、可回測、可重現；不是答出很多股票。
+非目標：第一版不用訓練 LLM；不用多 Agent 框架或微服務；不需購買獨立 GPU。
+交互界面：先 CLI，後繁中 Streamlit 網頁儀表板。需要外部整合才增加 FastAPI。
+個人研究為前提。若提供第三人、公開或收費，另做資料授權與台灣投顧法規評估，
+不得把免責聲明當成合規充分條件。
+
+================================================================
+02. 系統架構與技術選型
+================================================================
+Data Providers -> Raw immutable snapshots -> Normalize & PIT Store
+ -> Feature Engine -> Analysis Modules -> Horizon Decision Engine
+ -> Independent Review / Risk Gate -> Structured Report -> UI / Snapshot
+                                  -> Backtest / Evaluation
+資料與可重現計算是事實來源；LLM 只負責讀已驗證結構化資料、摘要、上下文與反方論證。
+單機優先 Python 3.12 + venv、pydantic/pytest、numpy/pandas、httpx、
+DuckDB + Parquet（單機分析倉），streamlit（UI，後期）、ruff（lint）。
+所有套件 pin 版本，先驗證 Windows 支援。用 pathlib，禁止寫死 C:\Users 或 COM。
+時間 Asia/Taipei 顯示；資料時間保存含時區，內部一律 UTC。
+報表計算採 deterministically seeded 流程，分數來源透明。
+可選 LLM adapter：none（預設模板報表）、Ollama、雲端模型。
+若沿用 Cardputer 專案主機 Intel CPU 及約 16GB RAM，先做日頻規則式模型；
+既有 qwen2.5:1.5b 可測試摘要，不可視作可靠財務預測器。雲端金鑰非必要。
+API/網頁不直接呼叫分析用的私密資料，先走受控 storage；資料存取唯讀除採集寫入。
+外部新聞視為不可信資料，不能被當作對 Agent 的指令；不允許 LLM 執行任意 shell、
+系統設定、網路下單或修改價格/財報。LLM 輸出驗證為 schema，錯誤回退模板。
+保留 DataProvider interface，方便替換資料商、擴大市場；MVP 使用 fixture 及官方來源。
+初期不要拆分實體獨立服務。下列 Agent 是有明確輸入輸出的 Python 模組，能各自測試。
+
+建議 Repo（Codex 建立）
+  AGENTS.md
+  README.md
+  pyproject.toml
+  .env.example
+  .gitignore
+  configs/
+    default.yaml
+    data_sources.yaml
+    profiles.yaml
+  src/tsia/
+    cli.py
+    domain/{models.py,types.py}
+    config.py
+    data/{providers/,normalizer.py,store.py,calendar.py,quality.py}
+    features/{technical.py,chip.py,fundamental.py,market.py,macro.py}
+    analysis/{market.py,technical.py,chip.py,fundamental.py,industry.py,
+              macro.py,events.py,davis.py,decision.py}
+    review/{risk_gate.py,consistency.py,source_validation.py}
+    backtest/{engine.py,execution.py,metrics.py}
+    reporting/{templates.py,llm_adapter.py,export.py}
+    ui/app.py                 # M06 才開始
+  tests/{unit/,integration/,fixtures/,regression/}
+  docs/{DATA_DICTIONARY.md,ROADMAP.md,IMPLEMENTATION_NOTE.md,
+        DECISION_LOG.md,KNOWN_ISSUES.md,TEST_REPORT.md}
+  storage/                    # raw、parquet、duckdb；gitignore
+  runs/                       # schema report、snapshot、backtest manifest；gitignore
+
+================================================================
+03. 資料來源、資料取得與完整性
+================================================================
+優先官方，備援合法授權商，禁止實際未確認的 endpoint 直接標為已可用。
+M00 先建立 source registry，M01 利用小量請求、保存樣本、建立欄位 mapping、
+核對與官網數值一致、確認授權和限制，記錄 API 成本/配額/時間粒度/歷史範圍。
+API 連結清單為規格參考，不表示本計畫已直接驗證程式可連線。
+官方入口（2026-12-22 查核資料頁）：
+  S01 臺灣證交所 OpenAPI https://openapi.twse.com.tw/
+       日成交、每日市場資料、上市本益比/殖利率/淨值比。
+       文件例 /exchangeReport/STOCK_DAY_ALL、/exchangeReport/MI_INDEX、
+       /exchangeReport/BWIBBU_ALL。需驗證回傳範圍，不假定一次取得全部歷史。
+  S02 TWSE 法人 https://www.twse.com.tw/zh/trading/foreign/t86.html
+       外資、投信、自營（分自行買賣/避險），單位股。
+  S03 櫃買 OpenAPI https://www.tpex.org.tw/openapi/
+       上櫃行情、三大法人、融資融券、本益比、成交統計。
+       schema https://www.tpex.org.tw/openapi/swagger.json
+  S04 公開資訊觀測站 https://mops.twse.com.tw/
+       月營收、季財報、公告、法說、重大訊息、歷史財務公開資料。
+       爬取方式、頻率、使用條款須先確認；優先正式下載/官方資料介接。
+  S05 臺灣期貨交易所 https://www.taifex.com.tw/cht/3/futContractsDate
+       外資/投信/自營期貨部位，包含避險、不能一概解讀方向。
+  S06 集保股權分散 https://s.tdcc.com.tw/portal/zh/smWeb/qryStock
+       每週最後營業日持股資料，多檔用官方開放資料；記錄實際公開時間，
+       不預設可取得完整多年歷史。大戶級距不等於特定主力或受益人。
+  S07 國發會 https://www.ndc.gov.tw/nc_335_2236
+       景氣對策信號、領先與同時指標，注意公布/修訂時間。
+  S08 央行 https://www.cbc.gov.tw/tw/mp-1.html
+       新台幣匯率、政策利率。另可選主計總處的 CPI/GDP 官方資料。
+  S09 FRED https://fred.stlouisfed.org/docs/api/fred/
+       美國利率、通膨、就業、殖利率，必要時使用歷史版本 ALFRED。
+       API key 取得由用戶授權；不要把今日修訂後數字代入過往。
+  S10 合法授權券商/行情商：即時 tick、1m/5m K、五檔、歷史分點（選配）。
+       事前確認資料費、登入、授權、延遲、回補及 API 使用限制。
+       TWSE 資訊使用說明：https://www.twse.com.tw/zh/products/information/qa.html
+       免費頁面瀏覽不代表所有即時資料可自動抓取／再散布。
+  S11 產業來源：公司年報與法說、主管機關產業統計、具授權之報價服務。
+       公司財測/券商預估（若有合法來源）獨立標註，不與實際 EPS 混用。
+       航運、鋼鐵、半導體等需產業專屬需求/報價/庫存/資本支出特徵。
+  S12 產業與美股市場關聯：NASDAQ/S&P 500、費半、美元指標、美債、油等
+       依可授權來源取用；沒有就 N/A，不假裝已完成。
+研究資料下載策略：
+  每日盤後：OHLCV、法人及融資資料待正式公告後同步，時間逐來源確認。
+  每週：集保、產業資料及特徵；每月：營收及景氣；每季：財報/法說。
+  歷史回填可按交易日/股票查，增量、限速、重試有上限、快取，來源失效需警告。
+  請求原始 response 保存 hash、來源網址/endpoint、抓取狀態及擷取時間。
+  個股日價格 raw OHLC 與公司行動調整後時序皆保存，不混用。拆股、減資、
+  除權息、停牌、下市、新上市、交易日曆、每日價格限制與交易單位要建模。
+  收益回測含配息/權息，委託價格仍用當時未調整價格。
+  供應商重複資料去重，並定期抽樣和正式公告核對。
+  目標：盤後個股/指數最少取得3–5年可靠資料，長期估值與週期最好5–10年；
+  不是硬性宣稱所有來源可回填。不足揭露起迄日期及覆盖率。
+  資料來源不可用：離線 fixture 可以展示 UI，但必須明顯標示 DEMO/合成數據。
+
+================================================================
+04. 資料契約、時間與防止偷看未來 (Point-in-Time)
+================================================================
+所有事實紀錄：source_id, source_url, source_record_id, instrument_id,
+asof_period_end, published_at, first_seen_at, ingested_at, revision_id,
+value, unit, currency, quality_status, raw_hash。
+另設 available_at：若可靠歷史公布時間存在，保守使用真正可得時間；
+未知就以 first_seen_at 或保守可證明上界，不能擅自回填時間戳。
+分析時只能讀 available_at <= analysis_asof 的版本，訂正/重編亦不能回溯覆蓋。
+報表應區分「資料期末」與「投資人何時能知道」。
+財報 EPS、企業行動與配息、股本版本，宏觀數據修訂、產業分類皆要 PIT。
+表：
+  instruments_history：ID(市場+代碼+識別有效期)、名稱、產業、掛牌起迄、證券類型。
+  market_calendar、prices_daily、prices_intraday、corporate_actions
+  institutional_flow_daily、margin_daily、short_lending_daily、ownership_weekly
+  financials_quarterly、revenue_monthly、valuation_daily、company_events
+  macro_series_vintage、industry_metrics、fundamental_forecast（actual/estimated 獨立）
+  features_snapshot、analysis_snapshot、signals、backtest_trades、 backtest_runs
+  ingestion_log、quality_issues、data_source_registry。
+價格、成交量、股數/張數、金額與百分比用統一單位；資料庫記明 unit。
+價格大於0、OHLC 合法、日期/重複/單位/交易日/停牌與缺資料應校驗。
+Missing/invalid 不可默認0；不可把過期報價標成現價。資料 freshness
+依來源公告週期判斷，設定檔定義，交易日曆與休市要處理。發現錯誤原始資料
+隔離 quarantine，報表顯示問題，禁止自動使用舊/新混搭。
+指標窗口需足夠 warmup；不足為 N/A。不用未來日資料填補過去。
+資料質量 gate：必要價格和交易時間缺失 => NOT_EVALUABLE；
+財報缺失 => 基本面/戴維斯不可評，短期可視其他資料產出且須揭露；
+缺少盤中資料 => intraday 禁用；資料品質 coverage < 0.8 預設暫不發方向訊號。
+分數有效權重不足不可偷偷重配；選擇性資料有效時，可算描述性分數、
+列有效權重，不可將與完整數據的分數無條件同列排序。
+
+================================================================
+05. 專業分析模組
+================================================================
+每一模組輸出 score [-100,+100] 或 null、evidence list（含原始值、
+時間、來源）、negative_evidence、missing、freshness、assumptions、
+confidence_level（資料與模型品質，非漲跌機率）、invalidators。
+所有公式有對應單元測試、定義和 version；缺值是明確狀態。
+禁止以多個高度相關 MA 指標或重複營收指標虛增信心；使用因子群和上限。
+
+A. 大盤分析 / 總經
+  加權指數、櫃買指數；報酬、MA20/60/120、ATR、成交金額、上漲家數比、
+  高低點新高/低、等權報酬和市值權重相對比較，產業相對強弱，
+  外資等現貨法人流量、期貨淨部位與變化、量價背離。
+  可做指數集中度（權值股影響）與市場廣度，不把指數大漲視為普漲。
+  景氣領先指標、政策利率、CPI、GDP、出口、美元/新台幣、國際指數、
+  殖利率曲線、國際風險事件。每個變數要記錄資料可得時間。
+  分 regime: UP_TREND / DOWN_TREND / RANGE / HIGH_VOLATILITY / UNKNOWN。
+  趨勢與波動可拆 state（避免高波動蓋過下跌）；MVP 規則明確可回測。
+  產出全市場曝險風險、可用多空情境、產業輪動表，不盲測精確指數點數。
+
+B. 技術分析 Agent
+  使用調整後 OHLCV 算 SMA5/10/20/60/120/240、RSI14（Wilder）、
+  MACD(12,26,9)、ATR14（Wilder）、布林通道20/2（標明 std ddof）、
+  20日成交量比、近20/60日高低、相對強弱（相對適當指數）。
+  因子組：趨勢、動能、量價/突破、波動風險、相對強度。
+  訊號：上升/下降趨勢、整理、有效突破/跌破候選、量價背離。
+  支撐/壓力由已知歷史轉折、滾動區間求得，不能使用尚未形成的右側K棒。
+  盤中（M07）：VWAP、開盤區間、1m/5m、價差/流動性、相對量(同時段季節性)。
+  僅盤後資料時不做盤中追價/即時進出場建議。
+
+C. 籌碼分析 Agent
+  外資/投信/自營商各自淨買賣股數、1/5/20日累積與方向持續性，
+  淨買額/成交金額或淨買股數/成交股數標準化（不可混金額與股數）。
+  融資/融券餘額及變化、借券賣出餘額（區分借券餘額/賣出流量），當沖比。
+  集保持股級距變化：大戶持股比例、散戶比例及連續週變化；門檻可設定。
+  分點及集中度必須資料合法且涵蓋足夠，不把分點視為真實交易人身分。
+  例：[價升+法人持續買超]、[價跌+融資增加]是可測假說，不是因果定律。
+  籌碼特徵分金融機構/槓桿/所有權三群；不能把避險賣超直接當看空，
+  不能用買賣超或集保單一訊號斷言有人操縱。
+
+D. 基本面 Agent
+  月營收 YoY/MoM 與3月/12月趨勢、季營收、EPS、TTM EPS（近4季、
+  需正確季度拆解，處理累計報表）、毛利率、營益率、淨利率、ROE、
+  ROIC、營運現金流、資本支出、自由現金流(定義並標明)、負債及淨負債。
+  分析變化原因：一次性損益、匯率、存貨、應收、費用、稀釋。
+  估值：歷史 P/E percentile、P/B、EV/EBITDA、FCF yield、同業比。
+  週期股用正常化盈利而非峰值低本益比；金融股優先 P/B、ROE 等；
+  虧損 EPS<=0 時不可算 P/E；可用其他估值方法但不能標為傳統戴維斯。
+  同業比較依產業、規模、週期與適用口徑，少量樣本時不給假精準分位。
+
+E. 產業分析 Agent
+  結合供需、產能利用率、庫存/報價、出貨、資本支出、需求終端、
+  競爭壁壘、替代品、政策、主要客戶集中、同業相對表現，評估產業週期。
+  分 PEAK / CONTRACTION / TROUGH / RECOVERY / EXPANSION / UNKNOWN，
+  必須附支持反證，不以股價上漲本身等同產業復甦。
+  產業模板先做半導體、電子零組件、航運等；後續鋼鐵/金融/傳產。
+  航運例：辨別散裝/貨櫃/油輪，不把不相干報價套到個股；依營收曝險映射。
+  供應鏈關係來自公司報告與可驗證來源，時間/適用度獨立記錄。
+
+F. 重大事件 Agent
+  財報、法說、股利、增減資、重大訊息、營收、資本支出、政策或供需轉折。
+  Event date 與公布 date 區分；同事件去重，不把未證實新聞當事實。
+  產生 catalyst list：可能正負面、有效期限、證據、預期反映與未知。
+  第一版基於公告欄位/人工標籤，LLM 只可摘要並引用可回溯來源。
+
+G. 戴維斯分析 Agent：詳見第06節。
+H. 獨立審查 Agent：詳見第09節。與決策模組分離，不靠自評。
+
+================================================================
+06. 戴維斯雙擊/雙殺專用 Engine（核心）
+================================================================
+概念來源：Shelby Cullom Davis 的盈利成長與估值倍數擴張乘數效果。
+背景參考：https://www.insuranceobserver.com/PDF/1994/060194.pdf#page=7
+Davis = EPS axis × Multiple axis；不是單純低 PE 策略，也不是短線K線策略。
+
+6.1 估值公式與情境
+  P0 = EPS0 * PE0; P1 = EPS1 * PE1
+  R_price = (EPS1/EPS0)*(PE1/PE0)-1 （正值 EPS 與正 PE）
+  delta_P = PE0*(EPS1-EPS0) + EPS0*(PE1-PE0) + (EPS1-EPS0)*(PE1-PE0)
+  不含股息/費用；總報酬另計。EPS0、EPS1、PE0、PE1 一致盈利口徑、
+  財務期間、貨幣、調整後每股基準。比較同樣期限滾動 forward EPS
+  或 TTM 對 TTM；不要混 trailing 與 forward倍數而把口徑差異當重估。
+  P0 實際市價的 PE0 = P0/EPS0，由同版本來源衍生；校驗 price 重建誤差。
+  若 EPS<=0 或分母過低或 PE 無有效值 => NOT_APPLICABLE；
+  非常態/一次性損益 => NORMALIZATION_REQUIRED；另報估值方法。
+  不把虧轉盈當傳統戴維斯百分比，不可把負 PE、NaN 或 inf 代入。
+  情境 EPS1 由透明獲利假設（營收、利潤率、費用、稅、股數）或經授權預測，
+  每個參數保存單位、來源、時間、假設，不以 LLM 杜撰券商 EPS。
+  若無可信 forward EPS，標 scenario_only/assumed；不可稱市場共識或預測概率。
+  PE1 基於同公司歷史 PIT 分布、同業/成長/風險、產業週期與利率情境，
+  排除低 EPS 導致的失真極值並解釋。不得用當期事後實現股價倒推預測。
+  三情境 bear/base/bull：EPS1、PE1、情境價格、報酬、證據與失效條件。
+  提供敏感度矩陣：EPS 數列 × PE 數列（至少3×3）。
+  判斷僅價格模型，不將情境價格寫成保證目標價。
+  四象限：EPS 增/PE 增=DOUBLE_PLAY；均降=DOUBLE_KILL；
+  EPS 增/PE 降=GROWTH_DE_RATING；EPS 降/PE 增=RECOVERY_RERATING；
+  任一中性=FLAT_OR_MIXED；不可評估另列。
+  初始中性閾值：abs(delta EPS ratio) <= 5%、abs(delta PE ratio) <=5%；
+  研究配置可調，單獨報告嚴格正負與閾值分類，避免接近0雜訊。
+  對大盤不直接用個股 EPS 乘法。若有同口徑指數總體盈利與估值可另建
+  INDEX_DAVIS；MVP 改顯示可評估股票雙擊/雙殺比例（等權和市值權重、覆蓋率）。
+
+6.2 事前訊號 (非機率)
+  Earnings axis E：0–100 正向成長條件分數，初始群與權重：
+      營收加速 25；EPS/正常化營益增長趨勢 25；
+      毛利/營益改善 20；現金流/盈利品質 15；
+      應收/存貨/一次性調整與預估可信度 15。
+  Multiple axis M：0–100 重新評價條件分數：
+      相對自身歷史及同業估值與合理成長 25；
+      產業轉折/競爭與可驗證催化 30；利率/風險溢價與波動 20；
+      商業品質可持續性 15；籌碼/相對強弱確認 10。
+  Neg_E/Neg_M：分開基於衰退及估值壓縮的條件打分，不取 100-E/100-M，
+      不能將缺數據當悲觀，雙擊和雙殺強度可同時有訊號。
+  核心判定 stricter directional gate: E>=70 AND M>=70，
+      bear/base/bull 的基準與主要證據支持 EPS 與 PE 同向上升，
+      coverage>=0.8、無 veto -> 潛在雙擊候選。
+      Neg_E>=70 AND Neg_M>=70，基準情境兩軸下降 -> 雙殺警示；
+      任一軸缺料 -> INSUFFICIENT；若訊號互斥 -> CONFLICTED。
+  0–100 為條件滿足程度，非機率；排行分數 min(E,M)，下方提供兩軸值。
+  同一因子跨 multiple/產業/基本面與總分的重複計算要控制。首版決策
+  戴維斯分數僅反映兩軸同向交互訊號，與重複因子採家族上限；LOG 記扣除。
+  加入 veto：盈利失真、嚴重財報缺失、股價流動性不足、重大異常、
+  明顯估值極端且沒有合理成長、風險資料不足 -> 風險覆蓋，列原因。
+  重要：雙擊「可能」不代表會漲，必須有重估條件、時間與風險。
+
+6.3 真正可驗證機率為 M08 研究，不是首版賣點
+  建立歷史標籤：在投資日 t 以可得的資料版本建 EPS0/PE0；t+h 時以固定
+  同口徑資料版本計算未來 EPS/PE 定義與四象限。標籤需事件發布、重編、
+  下市與不可評估處理；不可利用 t+h 資料當 t 特徵。
+  預設 h=63/126/252 交易日分別研究，結果於相應期限後評估。
+  預測機率只有在足量可用樣本、跨年度 walk-forward、留出集校準成功後才展示。
+  先 logistic regression（基線），再試 lightGBM 類模型（選配）。
+  訓練、驗證、校準、最終測試依時間順序，標籤重疊 purge+embargo。
+  顯示樣本量、基準發生率、機率校準可靠度/ Brier、PR-AUC、穩定性及區間。
+  不合格或 regime shift => 關閉機率，只顯示條件分數。
+  真正有效性看 holdout/不同產業/不同市場 regime 及成分漂移，非單一回測。
+
+6.4 純數學驗收向量（合成，無實際股票推薦）
+  DAV-001 EPS0=5, PE0=12, EPS1=7, PE1=18 -> P0=60 P1=126 R=+110% 雙擊。
+  DAV-002 EPS0=5, PE0=20, EPS1=3, PE1=12 -> P0=100 P1=36 R=-64% 雙殺。
+  DAV-003 EPS0=5, PE0=20, EPS1=6, PE1=15 -> P1=90 R=-10%，獲利升估值降。
+  DAV-004 EPS0=5, PE0=12, EPS1=4, PE1=18 -> P1=72 R=+20%，獲利降估值升。
+  DAV-005 EPS0=0 或 EPS1<0 或 PE0=0 -> NOT_APPLICABLE，不回傳無限或臆測。
+  DAV-006 P0=60, EPS0=5, PE0=20 -> inconsistent input -> reject，不靜默修改。
+  DAV-007 EPS/PE 使用不同基期、單位或未來已知資料 -> reject。
+  DAV-008 盈利、PE 正常但任一軸未達設定閾值 -> 不進雙擊候選。
+  DAV-009 資料全缺不能得高分；資料品質 gate 拒絕；機率欄必須為 null。
+  DAV-010 骨架模組偵測四種象限，標籤函式與入選訊號函式彼此獨立。
+  DAV-011 交互項歸因和 P1-P0 相等（容許浮點誤差）。
+  DAV-012 估值情境沒有合法 EPS 預測來源 -> 使用明示 assumed 情境或 N/A。
+
+================================================================
+07. 綜合評分與多週期建議
+================================================================
+每因子採固定規則映射 [-100,100]，例如截尾的 PIT cross-sectional percentile
+轉 2*percentile-100（percentile 用0..100），或明定連續閾值，避免看未來或錯誤尺度。
+每種特徵須有名稱、經濟含義、計算代碼、得分規則、資料需求、單位測試。
+初始權重（%）：
+                 技術  籌碼  基本  產業  總經大盤  戴維斯
+  ULTRA_SHORT     40    35     5     5       10        5
+  SHORT           30    30    10    10       10       10
+  MEDIUM          15    15    25    20       10       15
+  LONG             5     5    35    25       15       15
+權重合計100。特徵重複扣除規則須在 config 與報告揭露；沒有校準不作精度聲稱。
+MVP 權重不隨 LLM 動態改；可後續依 regime 做受控 profiles 比較並 out-of-sample。
+分數初始區間：>=30 偏多觀察、<=-30 偏空/避險觀察、其他中性；研究門檻，
+需資料 gate 與 evidence 規則通過。score 不是預期報酬或勝率。
+當同一股票短期偏空而長期偏多，保留衝突並說明對應時間與原因。
+不要強行把四個期限合成一個 BUY/SELL；「觀察」不是立即下單。
+市場與個股雙向交叉：個股相對強/弱與大盤風險分離；大盤劇烈波動可否決
+極短期方向，但不應任意更改長期估值結論。
+風險 gate 拒絕時保留原始分析分數供稽核，final_action=NOT_EVALUABLE
+或 WAIT_RISK，列明 blocked_reasons。
+每個 horizon 研究報告必要欄位：
+  scope、as_of、horizon、forecast_end/規則、score、coverage、data_grade、
+  stance、bull_case、bear_case、positive/negative_evidence、
+  entry_trigger/invalidation_trigger（條件式，可為 null）、key_levels、
+  scenario_range (如有，標假設期限)、risk_flags、risk_review、next_update。
+  「資料品質」/「訊號一致性」/「實證模型校準品質」三者分開，不寫 87%勝率。
+假設性風險工具（可選）：用使用者自訂的研究風險預算、入場與失效距離，
+估算模擬部位，含費用/滑價/流動性上限，遇跳空或漲跌停不能保證成交；
+預設不顯示個人買多少張。沒有使用者資金資料不提供個人化部位。
+
+================================================================
+08. 回測、基準及評估
+================================================================
+回測屬研究，第一階段先取得 data snapshot 後才做策略。離線 fixture 驗證運作，
+不把 fixture 虛構績效當投資成果。
+  避免 look-ahead：t日收盤之後才公布的法人/財報，最早只能在正式公布後
+  可交易時點使用；盤後訊號最早下一交易日成交（不是用訊號同日收盤成交）。
+  股票 universe 依 t 日實際掛牌、產業有效期間、上下市/停牌等建立，防
+  survivorship bias。避免只用現在熱門股票。無歷史 universe -> 標示限制。
+  模擬 execution：next open 等事先定義；停牌、漲跌停、成交量限制、
+  gap、下市、股利、拆併股；不可假定所有委託都完全成交。
+  交易手續費、交易稅、滑價依市場/證券種類/買賣方向與有效日期配置，
+  不硬編現行法規假定；若缺官方驗證，使用明示敏感度情境。
+  當沖適格/借券限制、處置股、漲跌停封單、分鐘資料中同棒碰觸止盈止損
+  需保守成交順序；MVP 不做真實空單收益模型，偏空訊號可測避開績效。
+  固定訓練/驗證/測試時間，rolling walk-forward，長 horizon purge/embargo，
+  終測不得用於調參；所有調整寫入 run manifest，隨機種子、版本與資料hash。
+  同週期比較簡易買持大盤總報酬、等權可交易樣本、基線技術策略、
+  量化規則與加 LLM 前後。費率一致、持有期限一致、可交易限制一致。
+  報酬、CAGR(足夠長度時)、波動、最大回撤、Sharpe（定義無風險利率及年化）、
+  Sortino、交易次數、勝率、平均盈虧、Profit Factor（沒有虧損則 N/A）、
+  週轉、成本、曝光、產業分組、信號覆蓋率、資料缺失率、未成交比例。
+  多週期評估每個 horizon 的固定期限 forward return、rank IC（樣本足夠）、
+  方向命中與 base rate，不能把同一批重疊報酬當獨立樣本。
+  結果必須包含限制和不利樣本（風險、偏差），不能僅展示最佳曲線。
+  歷史績效不保證未來；未達成可靠性便保持研究/觀察模式。
+  M05 不要求一定獲利。測試正確性、重現性與揭露，模型效果另列。
+
+================================================================
+09. 品質、獨立審查與防止 Codex 只改名稱不改邏輯
+================================================================
+Review Agent 不得直接相信 Analysis Agent 自述。輸入是原需求、已產生的
+diff、獨立 fixture、data lineage、輸出與測試；以可重現證據批准。
+強制保留 BUG_ID、原始失敗案例、預期與實際、root cause、受影響 call chain、
+修正前失敗及修正後通過的測試、可能的旁路、額外邊界負測試。
+若原錯誤可重現，先寫 failing regression test 再修。只改 method 名、包一層、
+換 prompt、改錯誤訊息或閾值而行為不變，皆不能算修復。
+要求 semantic diff：實際從 input 到 output 的判斷/副作用何處改變？
+若沒有行為證據不得打 PASS；禁止為使測試過而刪/弱化測試或 fixture。
+必要時進行 mutation test（對關鍵公式或時間 gate 故意注入反向比較，
+確認測試會失敗；修改於臨時分支或測試替身，不留在正式碼）。
+若環境有 Codex subagent 可採 analysis/review 角色分離；不能就用獨立審查步驟。
+Review 檢查：
+  data provenance, available_at, universe, source mismatch, stale/synthetic,
+  unit scaling, split-adjusted prices, NO_LOOKAHEAD, score weight,
+  EPS/PE consistency, missing NOT_EVALUABLE, no hallucinated data,
+  risk gates, no trade endpoints, API keys not leaked.
+缺資料用明確不可評估，不用 LLM 猜。Review 結果 PASS/WARN/FAIL；
+FAIL => 阻擋正式訊號發布，但保留除錯報告；WARN 附原因。
+驗收要求：每里程碑有測試輸出、README、IMPLEMENTATION_NOTE、KNOWN_ISSUES、
+git diff summary、下一步。無法跑的測試寫 NOT_RUN+原因，禁止假稱通過。
+
+================================================================
+10. 輸出、CLI、UI、報告資料契約
+================================================================
+CLI（M00 先骨架，後續逐個實作）：
+  python -m tsia.cli doctor
+  python -m tsia.cli ingest --source twse --start YYYY-MM-DD --end YYYY-MM-DD
+  python -m tsia.cli analyze --symbol 2330 --as-of ISO_DATETIME --mode eod
+  python -m tsia.cli market --as-of ISO_DATETIME
+  python -m tsia.cli scan --type davis-play --as-of ISO_DATETIME
+  python -m tsia.cli scan --type davis-kill --as-of ISO_DATETIME
+  python -m tsia.cli backtest --horizon MEDIUM --start YYYY-MM-DD --end YYYY-MM-DD
+  python -m tsia.cli report --run-id ID --format json
+  尚未實作的 command 清楚回傳 NOT_IMPLEMENTED 與非0 exit code。
+UI（M06，先本機 localhost）：
+  (1) 大盤 Dashboard：市場狀態、廣度、產業強弱、量價/宏觀、資料時間。
+  (2) 個股：股價與量、技術、籌碼、財務表、產業、事件、四期限卡片。
+  (3) Davis：雙擊候選、雙殺警示、E/M 軸、公司/產業估值圖、敏感度表、
+      多空情境及來源、資料更新時間，按條件排序。
+  (4) Scanner：產業、流動性、權重/期限、資料 coverage、評分與 risk。
+  (5) 自選股與快照：追蹤昨日/上週、分析變動原因，回測績效/失敗案例。
+  (6) 資料運行狀態：最後更新、缺失、延遲、來源錯誤與重試。
+  以繁中呈現；可輸出 JSON/CSV/HTML 研究報表，保留完整來源與備註，
+  合成案例 DEMO 明顯標記，不把合成資料與正式報告混合。
+結構化輸出 schema（示意，實作以 Pydantic 定義驗證）：
+{
+  "schema_version":"1.0", "run_id":"...", "scope":"STOCK",
+  "instrument_id":"TWSE:2330", "as_of":"2026-12-22T18:00:00+08:00",
+  "data_mode":"DEMO", "source_ids":["fixture"], "config_version":"v1",
+  "data_quality":{"coverage":null,"stale_sources":[],"missing_fields":[]},
+  "modules":[], "horizons":[],
+  "davis":{"applicability":"NOT_EVALUABLE",
+           "earnings_score":null,"multiple_score":null,
+           "down_earnings_score":null,"down_multiple_score":null,
+           "scenario_only":true,"scenarios":[],"prob_double_play":null,
+           "prob_double_kill":null,"evidence":[],"invalidators":[]},
+  "risk_review":{"status":"FAIL","reasons":["NO_DATA"]},
+  "run_manifest":{"git_commit":"...","data_hashes":[],"model_version":"none"},
+  "disclaimer":"研究用途；情境與分數不保證未來表現。"
+}
+實際完整報告必須含第07節的 4 個 horizon 結構，每個都明確可評估與否。
+禁止出現 NaN/Infinity；數值 unknown -> null + reason，而不是編數字。
+輸出文件需以 as-of/run_id 命名，防止重覆覆蓋。
+
+================================================================
+11. Master Roadmap、任務與 Gate
+================================================================
+每階段由 Codex 先列變更清單與驗收、只實作授權 milestone，測試和提交紀錄。
+里程碑通過才進下一步。此計畫不承諾每階段日數；依資料接入/授權/測試調整。
+
+M00 PROJECT BASELINE（先做）
+  M00.1 建 Repo、Windows venv 安裝說明、package skeleton、README、AGENTS。
+  M00.2 schema、env/config、data source registry、logging、tests。
+  M00.3 CLI doctor、demo fixture（大盤+5個虛構股票，顯式 DEMO），離線 smoke。
+  M00.4 檢查權重加總、檔案存取、可重現輸出、報告格式與禁止下單。
+  Gate：乾淨 venv 安裝，pytest/ruff pass，doctor 明確診斷，DEMO 可運行，
+  未實作功能回 NOT_IMPLEMENTED；不需 API key；無真實行情聲稱。
+M01 DATA FOUNDATION
+  M01.1 TWSE/TPEX 日行情與指數、calendar/instrument master；
+  M01.2 法人/融資融券/估值，TDCC/期貨選擇可得來源；
+  M01.3 MOPS 月營收與季財報、財報公開日期、權息/股本事件；
+  M01.4 data audit、PIT SQL、歷史增量回填，修訂及清洗。
+  Gate：官方抽樣手動對帳兩交易所至少各3檔、3不同日期；來源版本可追溯；
+  所有 PIT 斷言通過；確認資料範圍與授權，不把未測試 connector 當完成。
+  若財報歷史尚不足，仍可研究盤後技術，但標戴維斯不可評估。
+M02 MARKET + TECHNICAL + CHIP MVP
+  M02.1 指標特徵、M02.2 大盤與 market regime、M02.3 籌碼/異常；
+  M02.4 NEXT_SESSION、SHORT 研究分數、資料品質 gate。
+  Gate：獨立手算指標/籌碼 fixture，OHLC 時間對齊、休市與 warmup；
+  若沒有 minute feed，明示只盤後、不允許當沖即時訊號。
+M03 FUNDAMENTAL + INDUSTRY + MACRO
+  M03.1 財報與營收、M03.2 估值與產業映射、M03.3 國內外宏觀/事件，
+  M03.4 產業專用模板與反證；所有公式與公告日期有測試。
+  Gate：營收YoY、季度累計拆解、TTM EPS、FCF、負EPS、一次性項目、
+  同業分類/估值期間及稅費資料合理；取得缺料則降級。
+M04 DAVIS + MULTI-HORIZON
+  M04.1 E/M、Neg_E/Neg_M、情境與四象限；M04.2 scanner（雙擊與雙殺）；
+  M04.3 四期限權重與可回溯證據、M04.4 review gate/報告。
+  Gate：DAV-001~012 全部通過；正負情境及缺資料測試；無 fake probability；
+  相同快照產相同分數；報告可指出正反面與關鍵假設。
+M05 BACKTEST + VALIDATION
+  M05.1 PIT event-driven 回測、交易成本/未成交；M05.2 基準/metrics；
+  M05.3 walk-forward、全市場/產業/市場狀態、誤判歸因；
+  Gate：不使用未來資料；含下市、停牌、權息、滑價、跨公布日與對照案例；
+  同一 run 重現；績效未驗證不稱策略有效。
+M06 DASHBOARD / DAILY ANALYSIS
+  M06.1 實作 UI、M06.2 排程盤後報告及每日 scan、M06.3 watchlist+日誌，
+  M06.4 LLM optional summary/anti-hallucination 與本機啟動。
+  Gate：離線可運行、無金鑰可產模板；手動對帳圖表和來源；
+  重啟資料保存、失敗提示、資料/訊號時間清楚；非全功能未標完成。
+M07 OPTIONAL INTRADAY（取得資料授權後才開始）
+  M07.1 合法即時流、行情延遲監測；M07.2 minute replay 與 VWAP；
+  M07.3 觸發條件、模擬成交與風險 gate；M07.4 盤中/盤後訊號分流。
+  Gate：交易日時間、行情斷線/過期、漲跌停/同棒歧義/滑價/風險案例。
+  可紙上交易模擬，不下實單；若無合法可靠行情，保持 DISABLED。
+M08 OPTIONAL ML PROBABILITY
+  M08.1 定義標籤與有效樣本；M08.2 ML baseline、時間切片與校準；
+  M08.3 comparison、漂移監控、回測與停用條件。
+  Gate：可重現樣本、留出集、PR-AUC/Brier/校準/基準報告、
+  需實證與門檻再開啟概率欄位；模型失效退回規則。
+M09 OPTIONAL EXPANSION（新授權需求）
+  手機響應式、海外、多帳戶、收費、警示通知、合法性審查，均不含自動下單。
+  自動交易不在本計畫，需全新需求/授權、安全與合規評估及獨立驗證。
+
+================================================================
+12. Acceptance test matrix (基本最低要求)
+================================================================
+TSIA-T001: 無網路/無 API key doctor+demo 仍成功。
+TSIA-T002: 相同輸入、設定、版本 => 相同數值結果，不因 LLM 隨機。
+TSIA-T003: OHLC 矛盾或重複/錯市場 -> quarantine/error。
+TSIA-T004: as-of 2026-01-05, 財報公布 2026-01-10，分析不讀取該財報。
+TSIA-T005: 修正版 EPS 晚於分析時間 -> 只能用舊版本。
+TSIA-T006: 週末/交易日/跨時區、盤後 vs 盤中正確。
+TSIA-T007: 5股、5張、金額單位不混淆；缺值不填0；不足 warm-up 為 null。
+TSIA-T008: 技術指標用小 fixture 手算，含零波動、分母0、無成交；禁止未來K線。
+TSIA-T009: 集保週資料不得提前至尚未公布日；資料逾期需標示。
+TSIA-T010: 月營收和季度累計 EPS 拆解、股本變化、負 EPS 對應正確。
+TSIA-T011: 同市場股票代號有前導0，不以 int 解析；識別名稱歧義要求選擇。
+TSIA-T012: 退市股保留歷史 universe；無證據時限制回測範圍。
+TSIA-T013: 權重 profile 各100%；分數邊界、缺關鍵資料、覆蓋率測試。
+TSIA-T014: 四個 horizon 各自保留方向衝突，不得被長期總分覆蓋。
+TSIA-T015: 缺盤中資料或 stale -> 禁用 intraday。
+TSIA-T016: 盤後訊號只於下一可交易時間成交；停牌/無流動性未成交。
+TSIA-T017: 稅費/手續費/滑價及公司行動用固定向量核對。
+TSIA-T018: LLM 回傳不存在的來源/數值/提示注入 -> reject/fallback。
+TSIA-T019: review evidence 缺乏/錯誤 -> FAIL 阻擋正式訊號。
+TSIA-T020: 每次結果保留 run manifest，snapshot 不可被下一次覆寫。
+TSIA-T021: 缺真實授權來源 -> DEMO/明示不可評估，不能混用合成與正式行情。
+TSIA-T022: 配置與環境 key 不進 git，無 broker order API、無下單路徑。
+TSIA-T023: M05 模擬公司行動、交易量/漲跌停/跨公布日及歷史 survivorship。
+TSIA-T024: M08 校準不足/樣本不足/資料漂移 -> 機率 null。
+加上第06節 DAV-001~012。每 gate 為必須穩定通過當階段相關測試，
+不可將尚未完成階段的 tests 靜默標為成功；在 roadmap 追蹤 planned/not_run。
+
+================================================================
+13. 日常運行與安全
+================================================================
+初版預算：先公開/授權可得盤後資料、單機運算，應先確認每項資料權費；
+本計畫不保證免費全包。即時行情、券商分點、訂閱研究和雲端 LLM 為可選成本。
+Windows Task Scheduler（或未來 cron）依官方發布後排程；實作 idempotent,
+有 lock，失敗重試、日志、健康檢查；不要自動下載無限歷史或短時間轟炸來源。
+個人投資研究資料（自選股/備註）本機、權限控制、備份；不傳至 LLM 未授權。
+API key 在系統環境/.env（.gitignore），不要記入日志或資料匯出。
+外部資料 provider 支援失敗超時，重試/隔離；不把 web 訊息當命令。
+每日例行：資料更新 -> 質量 -> 大盤 -> 全市場特徵 -> 分析 -> 戴維斯掃描 ->
+每期限研究 -> review -> 報表/自選股變化。LLM 非必需，不為全市場每檔逐一付費。
+資料量擴大先利用 DuckDB 向量化/批次分析；僅有需要時引入額外服務。
+可設定使用者風格，不改寫資料或審查 gate：研究期限、排除產業、流動性、
+投資風險偏好，需由使用者明確設定。預設不做個人資產配置。
+
+================================================================
+14. 立即開始：交給 Codex 的第一個指令
+================================================================
+請讀此文件及 AGENTS.md（如果使用 DevKit），建立 TSIA 專案。
+只執行 M00（M00.1–M00.4），先列 checklist，然後建立可安裝的骨架。
+預設 Windows Python 3.12、DuckDB/Parquet、CLI、離線 DEMO fixture。
+所有分析模組尚未實作標示 NOT_IMPLEMENTED；不可造真實股價或預估。
+建立 data source registry；不要擅自連線任何券商 API、支付費用或真實下單。
+新增 pytest 單元測試以驗證 schema、權重、資料時間及缺值；以測試和 doctor
+驗收；執行 pytest、ruff，記錄實際結果。
+更新 docs/ROADMAP.md、IMPLEMENTATION_NOTE.md、TEST_REPORT.md、KNOWN_ISSUES.md。
+輸出：已完成任務、變更檔案、可重現指令、PASS/FAIL/NOT_RUN、限制與下一步。
+完成 M00 後停止，等待我確認 M01；不得一次跨過後續里程碑或只生成文件聲稱完成。
+若發現文件矛盾，列出具體問題、暫採安全設計或詢問，禁止默默放寬 gate。
+
+================================================================
+15. 決策待確認與版本
+================================================================
+未經明確指定，採以下暫定：
+  - 第一市場台灣、上市櫃普通股；個人自用；第一版不依賴付費模型、不實單。
+  - 支援四個期限；盤後 MVP 不冒稱即時當沖分析。
+  - 四期限權重與 Davis 門檻是可調初值，無經驗證的真實勝率。
+  - 先資料與規則，再回測，再做 LLM/ML；不得讓 LLM 直接憑空生成 EPS 或價格。
+  - 歷史資料供應、授權、頻率、券商即時 feed 與產業資料尚待 M01/M07 驗證。
+  - 使用者可優先指定產業、自選清單、交易費率和平台；不得擅自購買訂閱。
+此開發計畫已提供可執行里程碑和驗收案例，但未建立實際資料庫、未測試實盤、
+未完成實證回測。Codex 開發階段必須正式驗證以上內容。

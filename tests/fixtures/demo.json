@@ -1,0 +1,68 @@
+{
+  "data_mode": "DEMO",
+  "source_id": "fixture",
+  "source_url": "fixture://demo",
+  "revision_id": "v1",
+  "asof_period_end": "2026-01-05",
+  "published_at": null,
+  "first_seen_at": "2026-01-05T17:00:00+08:00",
+  "available_at": "2026-01-05T17:00:00+08:00",
+  "ingested_at": "2026-01-05T17:01:00+08:00",
+  "analysis_asof": "2026-01-05T18:00:00+08:00",
+  "records": [
+    {
+      "instrument_id": "DEMO:INDEX",
+      "source_record_id": "INDEX",
+      "unit": "point",
+      "currency": null,
+      "value": 100,
+      "quality_status": "OK",
+      "missing_reason": null
+    },
+    {
+      "instrument_id": "DEMO:A",
+      "source_record_id": "A",
+      "unit": "TWD/share",
+      "currency": "TWD",
+      "value": 101,
+      "quality_status": "OK",
+      "missing_reason": null
+    },
+    {
+      "instrument_id": "DEMO:B",
+      "source_record_id": "B",
+      "unit": "TWD/share",
+      "currency": "TWD",
+      "value": 102,
+      "quality_status": "OK",
+      "missing_reason": null
+    },
+    {
+      "instrument_id": "DEMO:C",
+      "source_record_id": "C",
+      "unit": "TWD/share",
+      "currency": "TWD",
+      "value": 103,
+      "quality_status": "OK",
+      "missing_reason": null
+    },
+    {
+      "instrument_id": "DEMO:D",
+      "source_record_id": "D",
+      "unit": "TWD/share",
+      "currency": "TWD",
+      "value": 104,
+      "quality_status": "OK",
+      "missing_reason": null
+    },
+    {
+      "instrument_id": "DEMO:E",
+      "source_record_id": "E",
+      "unit": "TWD/share",
+      "currency": "TWD",
+      "value": null,
+      "quality_status": "MISSING",
+      "missing_reason": "DEMO_NO_CLOSE"
+    }
+  ]
+}

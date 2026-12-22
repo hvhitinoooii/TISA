@@ -1,0 +1,14 @@
+# M00 實作說明
+
+|任務|變更與驗收方式|
+|---|---|
+|M00.1|保留原始四檔，初始化本機 Git。pyproject.toml 使用 src 佈局，requirements.lock 固定 Windows Python 3.12 依賴。README 提供乾淨安裝步驟。|
+|M00.2|config.py 核對初始設定、四週期及兩軸權重與來源停用狀態。domain/models.py 定義 Pydantic 契約，data/providers 保留介面。cli.py 僅記錄階段、結果或例外類別。|
+|M00.3|doctor 驗證設定、fixture、時區和 DuckDB/Parquet 讀寫。demo 經 reporting/demo.py 建立六筆樣本，每筆四期限。|
+|M00.4|以 unit、integration、regression 及獨立檔案核對驗證時間、缺值、報告、停用功能與不覆寫。詳見 TEST_REPORT.md。|
+
+資料流從 tests/fixtures/demo.json 進入 build，依原始位元組產生 SHA-256，逐筆建立 Fact，再由 Report 驗證全體標的及可得時間。save 使用 UTC 截止時間和 manifest 雜湊前 24 碼命名。重跑遇同名同內容會沿用，內容不同則報錯。報告的 FAIL 表示禁止發布訊號，CLI 成功僅表示離線流程運作正常。
+
+## BUG-M00-001 期末晚於可得日
+
+複查時將期末改成 2027-01-05，首次看見仍為 2026-01-05。原本 build → Fact.check 僅排序時間戳，Report 再比較 available_at 與分析時間，兩處都未攔截未來期末。原測試 test_future_period 出現 DID NOT RAISE。現於 Fact.check 使用公布時間或首次看見時間的台北日期作上限，保留同日資料。回歸及整套測試已通過。來源實際公告時刻與休市日尚無外部驗證。

@@ -1,0 +1,86 @@
+[
+  {
+    "source_id": "S01",
+    "name": "證交所日行情",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S02",
+    "name": "證交所法人",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S03",
+    "name": "櫃買中心",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S04",
+    "name": "公開資訊觀測站",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S05",
+    "name": "期交所",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S06",
+    "name": "集保",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S07",
+    "name": "國發會",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S08",
+    "name": "央行",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S09",
+    "name": "FRED",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S10",
+    "name": "授權行情商",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S11",
+    "name": "產業來源",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  },
+  {
+    "source_id": "S12",
+    "name": "國際市場",
+    "status": "UNVERIFIED",
+    "license": "UNCHECKED",
+    "enabled": false
+  }
+]

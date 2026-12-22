@@ -1,0 +1,49 @@
+{
+  "config_version": "initial-v1.0",
+  "market": "TW",
+  "timezone": "Asia/Taipei",
+  "universe": ["TWSE_COMMON", "TPEX_COMMON"],
+  "default_mode": "EOD",
+  "intraday_enabled": false,
+  "real_order_execution_enabled": false,
+  "llm_provider": "none",
+  "probability_output_enabled": false,
+  "data_quality": {
+    "minimum_scoring_coverage": 0.8,
+    "missing_value_policy": "null_with_reason",
+    "require_point_in_time": true
+  },
+  "horizons": {
+    "ULTRA_SHORT": {
+      "fixed_backtest_trading_days": 1,
+      "weights": {"technical": 40, "chip": 35, "fundamental": 5, "industry": 5, "macro_market": 10, "davis": 5}
+    },
+    "SHORT": {
+      "fixed_backtest_trading_days": 10,
+      "weights": {"technical": 30, "chip": 30, "fundamental": 10, "industry": 10, "macro_market": 10, "davis": 10}
+    },
+    "MEDIUM": {
+      "fixed_backtest_trading_days": 63,
+      "weights": {"technical": 15, "chip": 15, "fundamental": 25, "industry": 20, "macro_market": 10, "davis": 15}
+    },
+    "LONG": {
+      "fixed_backtest_trading_days": 252,
+      "weights": {"technical": 5, "chip": 5, "fundamental": 35, "industry": 25, "macro_market": 15, "davis": 15}
+    }
+  },
+  "decision": {
+    "bullish_observation_min": 30,
+    "bearish_observation_max": -30
+  },
+  "davis": {
+    "eps_neutral_change_ratio": 0.05,
+    "multiple_neutral_change_ratio": 0.05,
+    "candidate_min_axis_score": 70,
+    "risk_min_axis_score": 70,
+    "require_both_axes": true,
+    "earnings_weights": {"revenue_acceleration": 25, "earnings_trend": 25, "margin": 20, "cashflow_quality": 15, "adjustments_and_forecast_quality": 15},
+    "multiple_weights": {"relative_valuation": 25, "catalyst_industry": 30, "discount_rate_risk": 20, "business_quality": 15, "chip_confirmation": 10},
+    "probability_horizons_trading_days": [63, 126, 252]
+  },
+  "note": "Research assumptions, not empirically calibrated; higher scores are not probabilities. No live intraday or real-order execution."
+}

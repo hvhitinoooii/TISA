@@ -1,0 +1,27 @@
+TSIA 使用方式（Windows）
+
+1. 新建資料夾，例如 C:\Users\<你的帳號>\TSIA。
+2. 解壓縮此套件，把 4 個檔案放入專案根目錄。
+3. 開啟 Codex，選取該資料夾作為 workspace。
+4. 把下方「首次指令」完整貼給 Codex。
+5. Codex 回報 M00 完成後，查看 TEST_REPORT.md、實際執行結果、已知問題。
+   確認後再指示它執行 M01。不要直接要求實作 M00 到 M08。
+
+首次指令：
+請先讀 AGENTS.md、TSIA_Development_Plan_v1.0.txt 以及
+initial_research_config.json（僅為參考的可調初始配置）。
+依開發計畫，正式執行 M00.1~M00.4；不得先實作 M01 以後的功能。
+建立 Python 3.12 專案骨架、資料契約、配置、離線 DEMO、CLI doctor、測試、
+source registry 與資料缺失的 gate。使用可重現指令與實際 pytest/ruff 結果驗收。
+無法測試請寫 NOT_RUN 與原因，禁止將合成資料當成真實行情。
+每項已實作功能應可驗證，且禁止任何下單功能或自行購買行情/模型。
+完成 README、ROADMAP、IMPLEMENTATION_NOTE、TEST_REPORT、KNOWN_ISSUES，
+回報變更、版本、驗收結果與待確認事項。完成 M00 後停止，等我批准 M01。
+
+M00 通過後的下一個指令範例：
+請依規格執行 M01 的資料基礎建設。先確認實際資料來源、欄位、資料可得時間、
+使用條件與歷史範圍。先抽少量真實資料對帳，才建立增量下載和 PIT 儲存。
+每個 source 均建立可重現測試；如缺少必要來源就標不可用且保留降級模式。
+不要執行 M02 或其後的階段。完成後回報 Gate 是否通過。
+
+注意：此套件是開發規格和初始設定，不是可執行的完成版程式。
