@@ -23,3 +23,19 @@
 ## 可得時間與覆蓋
 
 所有來源 published_at 為 null，原因為無法由這批來源證實首次公開的精確時刻。發言時間、出表日期、期末或收盤均不等於公開時間。以完整下載後首次看到該版本的 UTC 時間為 available_at。回填也採當次匯入時間。資料日期不同的批次不可視為同日；新鮮度為本地預警假設，並非官方承諾。
+
+## 第二輪查核（以本節補充前次範圍）
+
+依兩交易所 API 文件的開放介接範圍及政府資料集提供的下載網址抽樣。限定個人本機研究，無付費、無金鑰。補強清單見 [SUPPLEMENT](../src/tsia/data/sources.py)。查核檔案的原始網址與 SHA-256 見 [M01_EVIDENCE.json](M01_EVIDENCE.json)，不包含任何報價或公司財務原值。
+
+|來源|查核結果|
+|---|---|
+|[上市法人官方回覆](https://data.gov.tw/suggests/137032)|證交所說明資料未授權開放於政府平台。未找到明確允許自動化的免費 T86，維持停用。資料集 11856 僅屬上櫃，沒有替代上市|
+|[終止上市公司](https://data.gov.tw/dataset/11543)|OpenAPI 與政府 CSV 共 267 筆日期、代號、名稱一致。涵蓋 2001-01-20 至 2026-12-21，不推定更早歷史或生效區間。[終止上櫃網頁](https://www.tpex.org.tw/zh-tw/mainboard/listed/delisted.html)未確認自動擷取權限，未下載|
+|[上市日成交](https://data.gov.tw/dataset/11549)、[收盤及月均價](https://data.gov.tw/dataset/11548)、[上櫃收盤](https://data.gov.tw/dataset/11371)|上市 CSV 取得 12 月 22 日，OpenAPI 為 21 日。不同日期分開。上櫃 CSV 與 API 交易量口徑可能不同，只對帳同日收盤。沒有取得授權多年日檔|
+|[月成交](https://openapi.twse.com.tw/)、[年成交](https://data.gov.tw/dataset/11551)|僅 2026 年 11 月、2025 年度。列數包含其他證券，不代表歷史日數|
+|[每日市場成交](https://data.gov.tw/dataset/11672)、[櫃買中心 OpenAPI](https://www.tpex.org.tw/openapi/)|日成交表與指數日期及點數比對。實際交易日證據只有當月，例外日曆另見 11761|
+|[上市權息](https://data.gov.tw/dataset/89748)、[上櫃權息](https://data.gov.tw/dataset/11634)|預告共 95 筆，並非已生效事件。金管會[上市](https://data.gov.tw/dataset/103534)與[上櫃](https://data.gov.tw/dataset/103536)資本變動統計只有市場彙總，未用於個股|
+|[公開資訊觀測站](https://mops.twse.com.tw/)、[財務比較說明](https://mopsfin.twse.com.tw/terms)|透過兩交易所公開介面 t187ap06、07、14 讀取損益、資產負債與各產業 EPS。詳見[上市 EPS](https://data.gov.tw/dataset/20756)、[上市一般業資產負債](https://data.gov.tw/dataset/94831)、[上櫃金融業](https://data.gov.tw/dataset/91965)。未對 MOPS 查詢頁自動擷取，未得逐份實際申報公開時刻|
+
+上市六類均有回應。上櫃一般、證券期貨有發行人，其餘四類只有空白列，未啟用。異業上櫃資產負債表首次 HTTP 525，重試取得空白列。無法依此判斷其他期別是否有公司。

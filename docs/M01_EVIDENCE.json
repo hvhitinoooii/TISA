@@ -1,0 +1,146 @@
+{
+  "audit/otindex.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/tpex_index",
+    "sha256": "72ec37f1c8f08e86812df6d319f15343bc741b66f02c1e6e6cd31caa6d914d95"
+  },
+  "audit/twindex.json": {
+    "url": "https://openapi.twse.com.tw/v1/indicesReport/MI_5MINS_HIST",
+    "sha256": "1a980c9cab6419909f4a7daeeaa27b1303cb59c9bfca1452b3ccb38b215cca24"
+  },
+  "recheck/avg.csv": {
+    "url": "https://www.twse.com.tw/exchangeReport/STOCK_DAY_AVG_ALL?response=open_data",
+    "sha256": "9c2e061eab05e4d6dfa5ff5987f3faec3ddd074c7105223c5f6391df40b22b26"
+  },
+  "recheck/delistcsv.json": {
+    "url": "https://www.twse.com.tw/company/suspendListingCsvAndHtml?type=open_data",
+    "sha256": "da52da8b8d904b05085763fdfbfe4e61fbf8ed882da470248dd0fb640c71e9fa"
+  },
+  "recheck/otbalancebasi.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_basi",
+    "sha256": "2ebbdd321483e04f48cd04644cf3f9e36e8fde4f6f5b6a5d5537983b4bb2a7b1"
+  },
+  "recheck/otbalancebd.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_bd",
+    "sha256": "2cd5f0a558c8a04ccbf1a4ba9227e0272c5421e46adfd5ec469446742830913d"
+  },
+  "recheck/otbalanceci.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci",
+    "sha256": "6894b056b97bf5dd516a6a3e98b56e3fd1904416cd9fd3f4d4a163733ef91896"
+  },
+  "recheck/otbalancefh.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_fh",
+    "sha256": "317442a1aa164e06264cfc2c9151c988849ba02cec18fae1241fc830f44838f6"
+  },
+  "recheck/otbalanceins.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ins",
+    "sha256": "c5679dff7494f1ee35586c40019e91d72aeeed1393fb6d1546582f10e8303766"
+  },
+  "recheck/otbalancemim.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_mim",
+    "sha256": "e30e75d7ba5450f79a877b3a916499768a2a017a3f42ed3a9a7400ec3e32f6e5"
+  },
+  "recheck/oteps.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O",
+    "sha256": "311eb3983c1f5bffe742438beabdff6ac95c83591947495dfcfdd2e131064b95"
+  },
+  "recheck/otincomebasi.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_basi",
+    "sha256": "ceb198e7f72c8ee08f3583b81e30ec8abc829cbd235cbbc67d2917a3fa85ab59"
+  },
+  "recheck/otincomebd.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_bd",
+    "sha256": "fca24d1887034c86345372d0da7c8885fac3b31662984b4a7b00bc7ae4cfea24"
+  },
+  "recheck/otincomeci.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
+    "sha256": "8dc6d18e79f1f95e7b8ebeff39cea490e5c57f71ad972d796546e1dfe8532eea"
+  },
+  "recheck/otincomefh.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_fh",
+    "sha256": "5bd0e3b1e30af8acd32c161d1ec2fe528356912c1689d5c4ac15df1163f1f343"
+  },
+  "recheck/otincomeins.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ins",
+    "sha256": "4cf05f5a830eccc4ba863ae99bfc42041297830de28a9a2fd9269352bc4c4c20"
+  },
+  "recheck/otincomemim.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_mim",
+    "sha256": "16ef0ac8fe36640e67182d8ab06feb3fbaf3bcb43f9595eed65d9ba1bcba1c23"
+  },
+  "recheck/otprice.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes",
+    "sha256": "cc91797521c240f23d763e0ea67c43c739a0e6228e37f234920ae5527ec5a835"
+  },
+  "recheck/otstock.json": {
+    "url": "https://www.tpex.org.tw/web/stock/aftertrading/otc_quotes_no1430/stk_wn1430_result.php?l=zh-tw&se=EW&o=data",
+    "sha256": "3ae36a2e117fcbd3e167ddbd00eeb2e3c282f14fbbadb6963992527eecf22b38"
+  },
+  "recheck/ottrades.json": {
+    "url": "https://www.tpex.org.tw/openapi/v1/tpex_daily_trading_index",
+    "sha256": "d9a3d48577a3e1d23089e9e7bea8a23ca495c76534e4f6157d64e1b615b6a2bc"
+  },
+  "recheck/twbalancebasi.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_basi",
+    "sha256": "4facc61efb6fab96ec233a56f05a7a507baa8d60a4858f4357f486d2154dceab"
+  },
+  "recheck/twbalancebd.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_bd",
+    "sha256": "655243cf78c88012e586ef13a16483567918d6473b2753eddc363b5d534821f5"
+  },
+  "recheck/twbalanceci.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci",
+    "sha256": "0c6822928e589dfbffc9e907bb2b72890d9ecf3bcb56ad4487d2581a1086f3ea"
+  },
+  "recheck/twbalancefh.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_fh",
+    "sha256": "eb1d367dc8903b7035262afaefb7d1a28c02504c41549c9257774d81c7a4cd1d"
+  },
+  "recheck/twbalanceins.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ins",
+    "sha256": "5c04596c6a050bcadb12f27661c9884640b97666d8d05f6a5faa75c95f21654d"
+  },
+  "recheck/twbalancemim.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_mim",
+    "sha256": "dfe770a36fd12528ca052a806beedd92c4d048cb216f568bd13e110e8d95376b"
+  },
+  "recheck/twdelist.json": {
+    "url": "https://openapi.twse.com.tw/v1/company/suspendListingCsvAndHtml",
+    "sha256": "04921266738d033ce26ad4c88c395e8e4a107e70d3f3615fc311dfc28449649d"
+  },
+  "recheck/tweps.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap14_L",
+    "sha256": "0ec1edad9fcee719c99b9472dd837af6b757d95ee2b344faab72447fb901d549"
+  },
+  "recheck/twincomebasi.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_basi",
+    "sha256": "0a0b36e5f080b789b435d3aaa966cf4692a114aafdcaff59a22e4c3ec1f47f47"
+  },
+  "recheck/twincomebd.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_bd",
+    "sha256": "80c8c990aa83930e3bcbc06598dc7de459eb2bbe6495c2bee5d48628afc3e450"
+  },
+  "recheck/twincomeci.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+    "sha256": "7f7cf0a28094d287db512bc6626e12a334feff3c6721c4fd881c12467eeefabc"
+  },
+  "recheck/twincomefh.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_fh",
+    "sha256": "ad20dd6734aa5efe77e7291cab1ae442d5e28d3d2bcafe87f5c60dc02aa55634"
+  },
+  "recheck/twincomeins.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ins",
+    "sha256": "6c72f2d96c8c065a7f6eb8e77e2b6f3e2c80c1e71466778ebd52261065e0cee3"
+  },
+  "recheck/twincomemim.json": {
+    "url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_mim",
+    "sha256": "5ae7dd8f370f598923ae4c2b81cb0702240d8524d4fe3d25bd2db54312cebe1d"
+  },
+  "recheck/twstock.json": {
+    "url": "https://www.twse.com.tw/exchangeReport/STOCK_DAY_ALL?response=open_data",
+    "sha256": "dd44ecb0168a82232df45fe0e593e5c209055b341c21a3e4b07a8384ed8f4158"
+  },
+  "recheck/twtrades.json": {
+    "url": "https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK",
+    "sha256": "1420393df3597fe1a5ebd4f6644098828bee47eb206b9fd6d3ea39c68a4fccbf"
+  }
+}

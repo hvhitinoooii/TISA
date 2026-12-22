@@ -41,3 +41,11 @@ Get-FileHash runs/*.json
 audit 可離線重跑。缺少任一白名單來源、最近失敗或逾期均回傳非零。歷史檔匯入使用 `backfill --source twprice`，來源代號可換成白名單其他項目。將授權且可追溯的原格式檔放在 storage/inbox/twprice/，每批最多 31 組，使用同名 .raw 和 .json。JSON 必須包含 source_url、sha256、license_reviewed（審查確認後為 true），上市融資另需原始 content_disposition。未曾記錄的舊檔以匯入當下為首次可得，遇到已有資料的不同版本停止。不可直接匯入私人名單或網站查詢頁。
 
 詳見 [M01 實作](docs/M01_IMPLEMENTATION_NOTE.md)、[來源及授權](docs/M01_SOURCES.md)、[驗收結果](docs/TEST_REPORT.md)。
+
+## M01 第二輪補強
+
+目前白名單共 41 組。新增 22 組可用 `& $p -m tsia.cli ingest --source supplement` 手動更新。重新執行 `& $p -m tsia.cli audit` 檢查原始檔、來源日期及異常。資料稽核通過不代表來源完整，M01 Gate 仍未通過。詳見 [補強紀錄](docs/M01_IMPLEMENTATION_NOTE.md) 與 [官方樣本索引](docs/M01_EVIDENCE.json)。
+
+`& $p scripts/verify_official.py` 使用本機 36 份固定樣本，先檢查雜湊。Git 僅保留來源網址及雜湊。其他環境缺少原始樣本時無法重播本次對帳。最新線上資料不能當作舊樣本。
+
+若有已確認使用權的上市法人 CSV，`& $p -m tsia.cli check-t86` 僅檢查 storage/inbox/twflow/T86.csv 及同目錄 manifest.json。後者需包含 source_url（https://www.twse.com.tw/zh/trading/foreign/t86.html）、trade_date（YYYYMMDD）、unit（股）、sha256 與 license_reviewed（經查核後為 true）。不會連網、匯入或發布，不代表已取得授權。

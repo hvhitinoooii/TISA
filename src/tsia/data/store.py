@@ -86,7 +86,7 @@ def ingest(db, root, key, raw, filename=""):
                     key, r, filename
                 )
                 if (
-                    key != "calendar"
+                    key not in ("calendar", "twrights", "otrights")
                     and period > seen.astimezone(ZoneInfo("Asia/Taipei")).date()
                 ):
                     raise ValueError("future period")

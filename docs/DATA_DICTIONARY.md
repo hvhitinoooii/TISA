@@ -12,3 +12,7 @@
 - facts 的 source_record_id 由來源、帶市場的字串代號、期末及級距或發言時間構成。revision_id 是正規化欄位及單位的內容雜湊。available_at 與 first_seen_at 相等。published_at 空值代表無已證實精確公告時間。
 - value 是 JSON，數值以十進位字串保留精度。缺值為 null，missing_reason 列欄名。股價為元／股，原始成交量為股，指數為點，融資券為交易單位，集保為股、人與百分數。財報保留申報口徑，不拆算單季 EPS。
 - 只用具時區的 asof 呼叫 tsia.data.store.query。SQL 範例為 `SELECT * FROM pit(TIMESTAMPTZ '2026-01-05 00:00:00+00') WHERE feed='twquarter'`。查無資料即無可用版本。
+
+## M01 第二輪
+
+twdelist 以生效日區分不同下市事件。twtrades、ottrades 為成交股數及指數點數。twstock 使用政府 CSV，保留與 twprice 不同的來源鍵。twmonthly、twannual 僅保存期間最高、最低及成交股數。twrights、otrights 為 NOTICE 預告，asof_period_end 記預定日，available_at 仍為首次取得。income 的 income_label 保留各業收益原始意義，balance 的 assets、liabilities、equity、capital 為資產、負債、權益及股本，金額千元。ci 一般、bd 證券期貨、basi 金融、fh 金控、ins 保險、mim 異業。

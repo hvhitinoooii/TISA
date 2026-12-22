@@ -57,3 +57,23 @@ T003–005 含錯市場、矛盾 OHLC、重複、未來期末、修訂先後。T
 ```
 
 故障與復測過程詳見 [M01 Implementation Note](M01_IMPLEMENTATION_NOTE.md)。Git 差異可用 git diff --stat e31f8eb HEAD 核對。
+
+## M01 第二輪複測
+
+2026-12-22，Windows Python 3.12.10，使用 .venv-check。最終結果如下。
+
+|命令|結果|
+|---|---|
+|python -m pip check|PASS，無相依性問題|
+|python -m pytest -q|PASS，78 passed in 5.37s|
+|python -m ruff check .、python -m ruff format --check .|PASS，30 個檔案格式一致|
+|python -m tsia.cli doctor、demo、audit|PASS，audit exit 0。僅代表已啟用資料通過稽核|
+|python -m tsia.cli ingest --source supplement|PASS，22 組新增共 114,263 筆，新增批次隔離 0。實庫共 211,472 筆，11,883 筆含缺值|
+|python scripts/verify_official.py|PASS，36 份固定樣本 SHA-256 一致。下市 267，上市日檔 1,403 同鍵、其中 1,378 有收盤值；3 筆無對應且本身缺收盤。上櫃抽樣 3 檔。兩市指數分別 15、16 日相符|
+|財報核對|PASS，上市 1,091、上櫃 903 組發行人及期間相符，核對 EPS 原值與資產負債恆等式。上櫃四類空列 NO_DATA|
+|前節相同 PIT 反向測試|預期失敗，test_revision 1 failed、16 deselected。正式 PIT 未變更|
+|python -m tsia.cli check-t86|沒有合法實檔，S02 NOT_VERIFIED NO_IMPORT，exit 1。真實對帳 NOT_RUN|
+
+最初補強測試 2 failed、4 passed，加入 CSV 及期末負測試後 3 failed、5 passed。移除對兩次取時必有間隔的假設，改查實際可得時間前一微秒。修復後新增整合測試 8 passed。詳見 M01_IMPLEMENTATION_NOTE.md。另以獨立 SQL 查 2026-01-05 UTC 沒有可見版本。所有資料日期晚於可得日的列均為日曆或權息預告。
+
+**里程碑 Gate 未通過**。以上未新增合法的兩市三日完整日線驗收，原先網站樣本的授權缺口仍在。多年日檔、完整歷史主檔與日曆、上市法人及全套財報仍待補。M02 以後 NOT_RUN。變更比較可執行 git diff --stat 3481c15 HEAD。

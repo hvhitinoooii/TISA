@@ -10,6 +10,6 @@
     "event": 7,
     "revenue": 50,
     "quarter": 150,
-    "tdcc": 10
+    "tdcc": 10, "stock":4, "trades":4, "annual":400, "monthly":45, "delist":90
   }
 }

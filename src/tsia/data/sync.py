@@ -7,7 +7,7 @@ from urllib.request import HTTPRedirectHandler, build_opener
 from tsia.config import ROOT
 from tsia.data.backfill import backfill
 from tsia.data.history import freshness, verify
-from tsia.data.sources import IDS, URLS
+from tsia.data.sources import IDS, SUPPLEMENT, URLS
 from tsia.data.store import audit, connect, ingest
 
 
@@ -60,13 +60,14 @@ def run(args):
     if (
         len(args) != 3
         or args[:2] != ["ingest", "--source"]
-        or args[2] not in [*URLS, "all"]
+        or args[2] not in [*URLS, "all", "supplement"]
     ):
         print("NOT_IMPLEMENTED")
         return 2
     failed = False
     with connect(root) as db:
-        for key in URLS if args[2] == "all" else [args[2]]:
+        feeds = {"all": URLS, "supplement": SUPPLEMENT}.get(args[2], [args[2]])
+        for key in feeds:
             time.sleep(1.5)
             try:
                 status, n, errors = ingest(db, root, key, *fetch(key))

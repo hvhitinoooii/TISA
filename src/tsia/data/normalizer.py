@@ -30,7 +30,7 @@ def number(value):
 
 
 def rows(key, raw):
-    if key in ("tdcc", "calendar", "twmargin"):
+    if key in ("tdcc", "calendar", "twmargin", "twstock"):
         return csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""))
     data = json.loads(raw)
     if not isinstance(data, list):
@@ -67,6 +67,37 @@ def normalize(key, r, filename=""):
             "schedule",
             None,
         )
+    if kind == "trades":
+        price = number(r["TAIEX" if tw else "TPExIndex"])
+        volume = number(r["TradeVolume"])
+        if (
+            price is None
+            or Decimal(price) <= 0
+            or volume is None
+            or Decimal(volume) <= 0
+        ):
+            raise ValueError("invalid session")
+        return (
+            market + ":MARKET",
+            day(r["Date"]),
+            "",
+            {"close": price, "volume": volume},
+            "point,share",
+            None,
+        )
+    if key == "twstock":
+        return normalize(
+            "twprice",
+            dict(
+                Date=r["日期"],
+                Code=r["證券代號"],
+                OpeningPrice=r["開盤價"],
+                HighestPrice=r["最高價"],
+                LowestPrice=r["最低價"],
+                ClosingPrice=r["收盤價"],
+                TradeVolume=r["成交股數"],
+            ),
+        )
     code = next(
         (
             r[c].strip()
@@ -77,6 +108,26 @@ def normalize(key, r, filename=""):
     )
     if not re.fullmatch("[A-Za-z0-9]+", code):
         raise ValueError("code")
+    from tsia.data.extended import action, aggregate, statement
+
+    if key == "twdelist":
+        return (
+            "TWSE:" + code,
+            day(r["DelistingDate"]),
+            "",
+            {"name": r["Company"].strip(), "status": "DELISTED"},
+            "identity",
+            None,
+        )
+    if kind.startswith(("income", "balance")):
+        period, values, unit = statement(kind, r)
+        return market + ":" + code, period, "", values, unit, "TWD"
+    if kind == "rights":
+        period, values, unit = action(tw, r)
+        return market + ":" + code, period, "", values, unit, "TWD"
+    if kind in ("monthly", "annual"):
+        period, values, unit = aggregate(kind, r)
+        return market + ":" + code, period, "", values, unit, "TWD"
     stamp = r.get("Date", r.get("出表日期"))
     if key == "twmargin":
         match = re.search(r"MI_MARGN_ALL_(\d{8})\.csv", filename)
@@ -158,6 +209,8 @@ def normalize(key, r, filename=""):
             }
             unit = "TWD/share,thousand TWD"
         period = date(year, month, calendar.monthrange(year, month)[1])
+        if period > day(stamp):
+            raise ValueError("statement predates period")
         currency = "TWD"
     elif kind == "event":
         period = day(r["發言日期"])

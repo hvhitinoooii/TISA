@@ -21,12 +21,38 @@ URLS = {
     "tdcc": "https://opendata.tdcc.com.tw/getOD.ashx?id=1-5",
     "calendar": "https://www.twse.com.tw/holidaySchedule/holidaySchedule?response=open_data",
 }
+SUPPLEMENT = {
+    "twdelist": "https://openapi.twse.com.tw/v1/company/suspendListingCsvAndHtml",
+    "twrights": "https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL",
+    "otrights": "https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost",
+    "twtrades": "https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK",
+    "ottrades": "https://www.tpex.org.tw/openapi/v1/tpex_daily_trading_index",
+    "twmonthly": "https://openapi.twse.com.tw/v1/exchangeReport/FMSRFK_ALL",
+    "twannual": "https://openapi.twse.com.tw/v1/exchangeReport/FMNPTK_ALL",
+    "twstock": "https://www.twse.com.tw/exchangeReport/STOCK_DAY_ALL?response=open_data",
+    "otincomebd": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_bd",
+    "otbalancebd": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_bd",
+    "otbalanceci": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap07_O_ci",
+    "twbalanceci": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ci",
+    "twbalancebasi": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_basi",
+    "twincomebasi": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_basi",
+    "twbalancefh": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_fh",
+    "twincomefh": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_fh",
+    "twbalanceins": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_ins",
+    "twincomeins": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ins",
+    "twbalancebd": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_bd",
+    "twincomebd": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_bd",
+    "twbalancemim": "https://openapi.twse.com.tw/v1/opendata/t187ap07_L_mim",
+    "twincomemim": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_mim",
+}
+URLS.update(SUPPLEMENT)
 IDS = {
     key: (
         "S06"
         if key == "tdcc"
         else "S04"
         if key.endswith(("quarter", "event", "revenue"))
+        or key[2:].startswith(("income", "balance"))
         else "S03"
         if key.startswith("ot")
         else "S01"

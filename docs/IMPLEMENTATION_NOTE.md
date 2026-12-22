@@ -16,3 +16,7 @@
 ## M01 資料基礎
 
 [完整 M01 實作與複查紀錄](M01_IMPLEMENTATION_NOTE.md)及[資料來源、授權與可得時間](M01_SOURCES.md)。CLI 新增 ingest、audit、backfill，使用 DuckDB PIT 資料庫。M00 的 doctor、demo 仍獨立於真實資料。M01 Gate 未完全通過。
+
+## M01 第二輪
+
+已實作 22 組補充介接、下市及日曆衝突檢查、分業財報交叉核對與上市法人離線格式驗證。完整行為、失敗重現及修正在 [第二輪說明](M01_IMPLEMENTATION_NOTE.md)。[來源及使用範圍](M01_SOURCES.md)與[對帳證據索引](M01_EVIDENCE.json)另列。現階段仍有資料及授權缺口，M01 未通過。

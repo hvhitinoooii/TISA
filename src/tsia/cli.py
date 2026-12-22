@@ -33,9 +33,13 @@ def main(argv=None):
     )
     if not argv or argv[0] in ("-h", "--help"):
         print(
-            "tsia doctor | demo | ingest --source KEY | backfill --source KEY | audit (analyze market scan backtest report: NOT_IMPLEMENTED)"
+            "tsia doctor | demo | ingest --source KEY | backfill --source KEY | audit | check-t86 (analyze market scan backtest report: NOT_IMPLEMENTED)"
         )
         return 0 if argv else 2
+    if argv == ["check-t86"]:
+        from tsia.data.t86 import check_file
+
+        return check_file(ROOT / "storage/inbox/twflow")
     if argv[0] in ("ingest", "audit", "backfill"):
         from tsia.data.sync import run
 
