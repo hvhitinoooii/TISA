@@ -102,3 +102,7 @@ Windows Python 3.12.10。2026-12-22 實際重跑，指令使用 README 的 $p。
 ```
 
 M01 完整 Gate 仍未通過。未完成項目見 ROADMAP。變更核對使用 git diff --stat 50a65d7 HEAD。
+
+## M01 富邦離線準備
+
+官方 ZIP 靜態結構及 CRC 檢查 PASS，7 份 Python 僅作 AST 檢查。內建 quick_validate.py 對專案版技能回傳 Skill is valid!；安裝前後位元組、僅兩份 Markdown 與文件連結檢查 PASS。驗證器使用隔離目錄中的 PyYAML 6.0.3。python -m pytest -q --tb=short 實測 100 passed in 11.48s。python -m ruff check . 及 python -m ruff format --check . 通過，33 個檔案格式一致。上述為離線檢查；券商服務、登入與行情測試 NOT_RUN，等待審核。下單功能不在範圍內。
