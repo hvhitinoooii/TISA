@@ -50,7 +50,19 @@ def query(db, key, asof):
 
 
 def ingest(db, root, key, raw, filename=""):
-    url = URLS[key]
+    if key.startswith("fm_"):
+        from tsia.data.finmind import records as reviewed_records
+        from tsia.data.finmind_review import APPROVED, MANIFEST, checked_url, require
+
+        name = key[3:]
+        require(name in APPROVED, "not approved")
+        meta = json.loads(MANIFEST.read_bytes())[name]
+        require(sha256(raw).hexdigest() == meta["sha256"], "not reviewed")
+        url = checked_url(name, meta["url"])
+        source_id = "S13"
+    else:
+        url = URLS[key]
+        source_id = IDS[key]
     now = datetime.now(UTC)
     seen = now
 
@@ -73,20 +85,21 @@ def ingest(db, root, key, raw, filename=""):
     if last and last[0] == digest and key != "twmargin":
         db.execute(
             "insert into ingestion_log values (?,?,?,?,?,?, 'OK',0,0)",
-            [key, IDS[key], url, digest, seen, now],
+            [key, source_id, url, digest, seen, now],
         )
         return "UNCHANGED", 0, 0
     issues = []
     records = {}
     duplicates = set()
     try:
-        for i, r in enumerate(rows(key, raw), 1):
+        batch = reviewed_records(name, raw) if source_id == "S13" else rows(key, raw)
+        for i, r in enumerate(batch, 1):
             try:
-                symbol, period, suffix, value, unit, currency = normalize(
-                    key, r, filename
+                symbol, period, suffix, value, unit, currency = (
+                    r if source_id == "S13" else normalize(key, r, filename)
                 )
                 if (
-                    key not in ("calendar", "twrights", "otrights")
+                    key not in ("calendar", "twrights", "otrights", "fm_calendar")
                     and period > seen.astimezone(ZoneInfo("Asia/Taipei")).date()
                 ):
                     raise ValueError("future period")
@@ -117,7 +130,7 @@ def ingest(db, root, key, raw, filename=""):
         issues.append([key, digest, 0, "EMPTY"])
     # Fail the entire batch on structural ambiguity. Raw bytes remain isolated.
     status = "QUARANTINE" if issues else "OK"
-    header = [key, IDS[key], url, digest]
+    header = [key, source_id, url, digest]
     db.begin()
     count = 0
     try:

@@ -1,0 +1,94 @@
+{
+  "info": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo",
+    "sha256": "17866874c9c2367f8945da2d555d74cc72ef9b3355fb9fc8a0578af744246b6a"
+  },
+  "five2330": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2330&start_date=2021-12-22&end_date=2026-12-22",
+    "sha256": "3d24f5af65fb4a08f8a556167614491f0368b6337c3bd9a8b4c04ef8e928e7d1"
+  },
+  "five2317": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2317&start_date=2021-12-22&end_date=2026-12-22",
+    "sha256": "bf58b1376b5b4649efee2aa91d7d410cad1cbef888b4e3a7a0c3e7b44c64f327"
+  },
+  "five2454": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2454&start_date=2021-12-22&end_date=2026-12-22",
+    "sha256": "64ab5257b34db4ad7e403220e2cdbb5d593bd4b91e59b2a738317c4f67fad1c1"
+  },
+  "five6488": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=6488&start_date=2021-12-22&end_date=2026-12-22",
+    "sha256": "c525fdf8e1083b1355ce1fd088a95ae4755146b422b182260016c4422df88efb"
+  },
+  "five8069": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=8069&start_date=2021-12-22&end_date=2026-12-22",
+    "sha256": "4b44d88c0782c335c813c1efcba44156174a8d90f5f12267681613a3ec901f37"
+  },
+  "five5347": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=5347&start_date=2021-12-22&end_date=2026-12-22",
+    "sha256": "65a9a3a152fecb2fd9cdb1a3bc86b3769aca0571e1ce64664d519740667dc78b"
+  },
+  "price2330": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2330&start_date=2025-01-01&end_date=2026-12-22",
+    "sha256": "f43ecfd316979531224b695433198b5304c0d49a0e79297efee1a9ad24850053"
+  },
+  "flow2330": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=2330&start_date=2026-12-21&end_date=2026-12-22",
+    "sha256": "8b6e9a00261bb0264374026806b4838c878d55ec817e7a62b9cedffc889cd420"
+  },
+  "price2317": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2317&start_date=2025-01-01&end_date=2026-12-22",
+    "sha256": "534346c43af0757f0d22969410b4ee2d53bea9797c945901db41884d6d3e8398"
+  },
+  "flow2317": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=2317&start_date=2026-12-21&end_date=2026-12-22",
+    "sha256": "2cd58a6bd3198534702191033b234d61b9d644490035ba8897ec4803f0634bbb"
+  },
+  "price2454": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2454&start_date=2025-01-01&end_date=2026-12-22",
+    "sha256": "f2c8d7cf4250a36e65c78709291caef83ee962fe1d122fb3acf887562d7b9fcf"
+  },
+  "flow2454": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=2454&start_date=2026-12-21&end_date=2026-12-22",
+    "sha256": "237883a70b42965fd49d4a934f960535668ca7e13374b7da6f46b8512c7ae67f"
+  },
+  "price6488": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=6488&start_date=2025-01-01&end_date=2026-12-22",
+    "sha256": "8015952b4879aef3c21f31f4e894082c7bb710d44ae8f4372df977938c705365"
+  },
+  "flow6488": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=6488&start_date=2026-12-21&end_date=2026-12-22",
+    "sha256": "c3eb47d9ed245a1862961c2f6d8e410455e30a44813ebbade4b97f4e1be87d8d"
+  },
+  "price8069": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=8069&start_date=2025-01-01&end_date=2026-12-22",
+    "sha256": "4be263c45bff77ec663dd84c9e4944a8c6b3f7be9f5b9165d06451b58086b926"
+  },
+  "flow8069": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=8069&start_date=2026-12-21&end_date=2026-12-22",
+    "sha256": "3bdb4d22a5932534280d8e1cbb9321d13e5503543c02af618c5bbfa18d0ea52a"
+  },
+  "price5347": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=5347&start_date=2025-01-01&end_date=2026-12-22",
+    "sha256": "9229d7b6fbc1ac22b3e984d248f432032d3b358882ffdaf8e4ebd01f06dbba58"
+  },
+  "flow5347": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=5347&start_date=2026-12-21&end_date=2026-12-22",
+    "sha256": "38c64f124b08e3c018573da5d072674ea897dbe0a5ae94f91ee561e3428361d5"
+  },
+  "cash": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockCashFlowsStatement&data_id=2330&start_date=2025-01-01&end_date=2026-12-22",
+    "sha256": "fe33b94233e1fb7c3345bc9cd5ea171bbcd0fcf7c1aecda7d71e427922b0efe6"
+  },
+  "fs": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockFinancialStatements&data_id=2330&start_date=2026-01-01&end_date=2026-12-22",
+    "sha256": "79684e3c5427f5965fa5f7fa65953824a20f69a6617a924eb7db8b47427f36eb"
+  },
+  "calendar": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockTradingDate",
+    "sha256": "80002d306cba5b7d75c2a5c292a0906b5505e461e81480c1452e44d4ea8b9c8e"
+  },
+  "delist": {
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockDelisting&start_date=2001-01-01",
+    "sha256": "f8c267f5c0007cb8d6c59bf01b2cb5475a651a1e44696283f1602753b02c4d58"
+  }
+}

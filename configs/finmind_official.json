@@ -1,0 +1,14 @@
+{
+  "audit/twindex.json": "1a980c9cab6419909f4a7daeeaa27b1303cb59c9bfca1452b3ccb38b215cca24",
+  "audit/otindex.json": "72ec37f1c8f08e86812df6d319f15343bc741b66f02c1e6e6cd31caa6d914d95",
+  "audit/twprice.json": "409d89fe546ee27327964b15e89a0e48c894949f42cb93305a2ce3cfd41260b3",
+  "audit/otprice.json": "cc91797521c240f23d763e0ea67c43c739a0e6228e37f234920ae5527ec5a835",
+  "audit/twmaster.json": "7d465408dc317b22b70a584301d17cb8ab869d283080385f6949aa7fb42b39ce",
+  "audit/otmaster.json": "aa11e01828c9735ad44841305cf9ba5f03f1ec43d9283ae84f65bf19d0ab06ed",
+  "audit/otflow.json": "850474cd8b687ec7c4625a9b2daff371358c7f79d65b7615a089d0233d47c7b0",
+  "audit/calendar.csv": "b1db63bec6e15aae764e9fef33b8e6ebd7384f9bfad279006d54fc3e2eb4fdc5",
+  "recheck/twannual.json": "9ca1181825d30e4211ed88923525950ee14cd50b7eb835836707c4f09ca7a655",
+  "recheck/twmonthly.json": "5a4b1d5cddb7c807b6ae829d2493a3dd97227a7caabc114a3d89bd01400103f8",
+  "recheck/twstock.json": "dd44ecb0168a82232df45fe0e593e5c209055b341c21a3e4b07a8384ed8f4158",
+  "recheck/twdelist.json": "04921266738d033ce26ad4c88c395e8e4a107e70d3f3615fc311dfc28449649d"
+}

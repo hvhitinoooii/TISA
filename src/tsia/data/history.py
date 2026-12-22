@@ -22,6 +22,11 @@ def session(db, market, day, asof):
             return "SCHEDULED"
     if traded:
         return "OPEN"
+    if db.execute(
+        "select count(*) from pit(?) where feed='fm_calendar' and asof_period_end=?",
+        [t, day],
+    ).fetchone()[0]:
+        return "SCHEDULED"
     return "WEEKEND" if day.weekday() >= 5 else "UNKNOWN"
 
 
@@ -44,7 +49,7 @@ def universe(db, market, day, asof):
     from known m left join prices p on m.instrument_id=coalesce(p.instrument_id,p.csv_id)
     where m.feed=? and cast(m.value->>'listed' as date)<=?
     and not exists (
-        select 1 from visible d where d.feed='twdelist'
+        select 1 from visible d where d.feed in ('twdelist','fm_delist')
         and d.instrument_id=m.instrument_id
         and d.asof_period_end between cast(m.value->>'listed' as date) and m.asof_period_end
     )
@@ -72,6 +77,12 @@ def verify(db, root):
             != digest
         ):
             raise ValueError("raw hash mismatch")
+    if db.execute(
+        "select count(*) from facts where source_id='S13' or starts_with(feed,'fm_')"
+    ).fetchone()[0]:
+        from tsia.data.finmind_review import verify_store
+
+        verify_store(db, Path(root))
     violations = db.execute("""
     select count(*) from facts where available_at<>first_seen_at or available_at>ingested_at
     or (published_at is not null and published_at>available_at)
@@ -99,6 +110,8 @@ def freshness(feed, period, asof):
 
     from tsia.config import ROOT
 
+    if feed.startswith("fm_"):
+        return "SCHEDULE_ONLY" if feed == "fm_calendar" else "HISTORICAL_ONLY"
     if feed in ("calendar", "twrights", "otrights"):
         return "SCHEDULE_ONLY"
     limits = json.loads((ROOT / "configs/freshness.json").read_bytes())[

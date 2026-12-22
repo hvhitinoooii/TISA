@@ -49,3 +49,19 @@ audit 可離線重跑。缺少任一白名單來源、最近失敗或逾期均�
 `& $p scripts/verify_official.py` 使用本機 36 份固定樣本，先檢查雜湊。Git 僅保留來源網址及雜湊。其他環境缺少原始樣本時無法重播本次對帳。最新線上資料不能當作舊樣本。
 
 若有已確認使用權的上市法人 CSV，`& $p -m tsia.cli check-t86` 僅檢查 storage/inbox/twflow/T86.csv 及同目錄 manifest.json。後者需包含 source_url（https://www.twse.com.tw/zh/trading/foreign/t86.html）、trade_date（YYYYMMDD）、unit（股）、sha256 與 license_reviewed（經查核後為 true）。不會連網、匯入或發布，不代表已取得授權。
+
+## M01 第三輪｜FinMind 固定歷史樣本
+
+[授權、對帳方法與限制](docs/M01_FINMIND.md)。資料來源為 FinMind、TWSE、TPEx 及公司公告。只供本機非商業研究。41 組官方來源維持獨立；S13 另有 12 批固定樣本。未完成 M01 全部驗收。
+
+```powershell
+$p = '.\.venv-check\Scripts\python.exe'
+& $p -m tsia.cli finmind verify
+& $p -m tsia.cli finmind import
+& $p -m tsia.cli audit
+& $p -m pytest -q
+& $p -m ruff check .
+& $p -m ruff format --check .
+```
+
+verify 與 import 需要原本的 storage/fincheck、storage/audit 和 storage/recheck。原始檔不在 Git。finmind fetch 可連網補缺的供應商樣本，若已更新或缺少固定官方參照檔則無法重現，會拒絕寫入。pytest 使用獨立測試資料。

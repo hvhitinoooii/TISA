@@ -39,3 +39,7 @@
 |[公開資訊觀測站](https://mops.twse.com.tw/)、[財務比較說明](https://mopsfin.twse.com.tw/terms)|透過兩交易所公開介面 t187ap06、07、14 讀取損益、資產負債與各產業 EPS。詳見[上市 EPS](https://data.gov.tw/dataset/20756)、[上市一般業資產負債](https://data.gov.tw/dataset/94831)、[上櫃金融業](https://data.gov.tw/dataset/91965)。未對 MOPS 查詢頁自動擷取，未得逐份實際申報公開時刻|
 
 上市六類均有回應。上櫃一般、證券期貨有發行人，其餘四類只有空白列，未啟用。異業上櫃資產負債表首次 HTTP 525，重試取得空白列。無法依此判斷其他期別是否有公司。
+
+## 第三輪 S13
+
+[FinMind 來源審查](M01_FINMIND.md)。查詢 URL 與回應雜湊見 [供應商清單](../configs/finmind_review.json)，官方參照檔雜湊見 [對照清單](../configs/finmind_official.json)。Free 僅限本機非商業用途，不對外提供原始資料。TWSE 上市法人及未確認的下櫃紀錄仍未採用。

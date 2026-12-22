@@ -16,3 +16,7 @@
 ## M01 第二輪
 
 twdelist 以生效日區分不同下市事件。twtrades、ottrades 為成交股數及指數點數。twstock 使用政府 CSV，保留與 twprice 不同的來源鍵。twmonthly、twannual 僅保存期間最高、最低及成交股數。twrights、otrights 為 NOTICE 預告，asof_period_end 記預定日，available_at 仍為首次取得。income 的 income_label 保留各業收益原始意義，balance 的 assets、liabilities、equity、capital 為資產、負債、權益及股本，金額千元。ci 一般、bd 證券期貨、basi 金融、fh 金控、ins 保險、mim 異業。
+
+## S13 第三方固定樣本
+
+fm_five 加股票代碼為未調整日行情，價格 TWD/share，數量為股。fm_calendar 是 TW:CALENDAR 排程，非實際開市證據。fm_delist 僅含已確認上櫃終止事件。fm_flow 加代碼各自保存外陸資、外資自營商、投信及自營自行與避險的買減賣股數，保留正負號。fm_cash 以 TWD 保存營業、投資、籌資、匯率影響、期初、淨變動及期末，basis=YTD。歷史資料狀態 HISTORICAL_ONLY 或 SCHEDULE_ONLY，無法宣稱最新。

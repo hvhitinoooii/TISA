@@ -33,9 +33,20 @@ def main(argv=None):
     )
     if not argv or argv[0] in ("-h", "--help"):
         print(
-            "tsia doctor | demo | ingest --source KEY | backfill --source KEY | audit | check-t86 (analyze market scan backtest report: NOT_IMPLEMENTED)"
+            "tsia doctor | demo | ingest --source KEY | backfill --source KEY | audit | check-t86 | finmind verify/fetch/import (analyze market scan backtest report: NOT_IMPLEMENTED)"
         )
         return 0 if argv else 2
+    if argv[0] == "finmind":
+        if len(argv) != 2 or argv[1] not in ("fetch", "verify", "import"):
+            print("NOT_IMPLEMENTED")
+            return 2
+        from tsia.data.finmind_review import run_review
+
+        try:
+            return run_review(ROOT / "storage", argv[1])
+        except (OSError, ValueError, KeyError, TypeError, duckdb.Error) as exc:
+            logging.error("FinMind FAIL (%s)", type(exc).__name__)
+            return 1
     if argv == ["check-t86"]:
         from tsia.data.t86 import check_file
 

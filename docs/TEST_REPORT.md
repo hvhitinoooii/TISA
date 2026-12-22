@@ -77,3 +77,28 @@ T003–005 含錯市場、矛盾 OHLC、重複、未來期末、修訂先後。T
 最初補強測試 2 failed、4 passed，加入 CSV 及期末負測試後 3 failed、5 passed。移除對兩次取時必有間隔的假設，改查實際可得時間前一微秒。修復後新增整合測試 8 passed。詳見 M01_IMPLEMENTATION_NOTE.md。另以獨立 SQL 查 2026-01-05 UTC 沒有可見版本。所有資料日期晚於可得日的列均為日曆或權息預告。
 
 **里程碑 Gate 未通過**。以上未新增合法的兩市三日完整日線驗收，原先網站樣本的授權缺口仍在。多年日檔、完整歷史主檔與日曆、上市法人及全套財報仍待補。M02 以後 NOT_RUN。變更比較可執行 git diff --stat 3481c15 HEAD。
+
+## M01 第三輪驗收
+
+Windows Python 3.12.10。2026-12-22 實際重跑，指令使用 README 的 $p。
+
+|命令|實際結果|
+|---|---|
+|python -m pip check|PASS，無依賴衝突|
+|python -m pytest -q --tb=short|PASS，100 passed in 11.20s，其中新增 22 項|
+|python -m ruff check .、python -m ruff format --check .|PASS，33 files already formatted|
+|python -m tsia.cli doctor、demo、audit|PASS，audit exit 0|
+|python scripts/verify_official.py|PASS，36 份本機樣本雜湊一致；沿用第二輪資料範圍|
+|python -m tsia.cli finmind verify|PASS，23 份第三方、12 份官方樣本，具體對帳範圍見 [第三輪紀錄](M01_FINMIND.md)|
+|python -m tsia.cli finmind import|PASS，12 批新增 14,458 筆，重跑 12 批 UNCHANGED；逐列回查 14,458 筆相符|
+|finmind fetch 全新環境重播|NOT_RUN，實際取樣使用公開 API 小量請求。歷史版本可能已更新，不能以其他日期替代|
+
+實庫共 225,930 筆、53 個 feed，含 11,885 筆缺值紀錄。S13 有 2 筆無報價。獨立 SQL 查詢 2026-12-21 23:59 UTC 無 S13 可見版本，S13 沒有非正有效收盤價，未寫入任何上市法人數值。
+
+以下替身故意反轉 PIT 條件，test_unchanged_and_cutoff 如預期失敗（1 failed、21 deselected），正式 SQL 未修改。
+
+```powershell
+& $p -c "import tsia.data.store as s,pytest;s.DDL=s.DDL.replace('available_at <= cutoff','available_at >= cutoff');raise SystemExit(pytest.main(['tests/integration/test_finmind.py','-k','unchanged_and_cutoff','--tb=line','-q']))"
+```
+
+M01 完整 Gate 仍未通過。未完成項目見 ROADMAP。變更核對使用 git diff --stat 50a65d7 HEAD。
