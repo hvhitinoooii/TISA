@@ -1,0 +1,15 @@
+{
+  "policy_version": "m01-local-1",
+  "maximum_calendar_days": {
+    "price": 4,
+    "index": 4,
+    "master": 7,
+    "margin": 4,
+    "flow": 4,
+    "pe": 4,
+    "event": 7,
+    "revenue": 50,
+    "quarter": 150,
+    "tdcc": 10
+  }
+}

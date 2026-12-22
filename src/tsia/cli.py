@@ -33,9 +33,13 @@ def main(argv=None):
     )
     if not argv or argv[0] in ("-h", "--help"):
         print(
-            "tsia doctor | demo  (ingest analyze market scan backtest report: NOT_IMPLEMENTED)"
+            "tsia doctor | demo | ingest --source KEY | backfill --source KEY | audit (analyze market scan backtest report: NOT_IMPLEMENTED)"
         )
         return 0 if argv else 2
+    if argv[0] in ("ingest", "audit", "backfill"):
+        from tsia.data.sync import run
+
+        return run(argv)
     if argv not in (["doctor"], ["demo"]):
         print("NOT_IMPLEMENTED")
         return 2
@@ -51,7 +55,7 @@ def main(argv=None):
                 f"PASS DEMO EOD {local.isoformat()} Python={sys.version.split()[0]} DuckDB={duckdb.__version__} Parquet storage/runs=OK"
             )
             print(
-                "weights=6x100 registry=12 UNVERIFIED live=OFF orders=OFF probability=OFF LLM=none analysis=NOT_IMPLEMENTED"
+                "weights=6x100 DEMO_registry=12 UNVERIFIED DEMO_live=OFF orders=OFF probability=OFF LLM=none analysis=NOT_IMPLEMENTED"
             )
         else:
             stage = "snapshot"

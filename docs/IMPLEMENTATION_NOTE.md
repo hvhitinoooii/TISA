@@ -12,3 +12,7 @@
 ## BUG-M00-001 期末晚於可得日
 
 複查時將期末改成 2027-01-05，首次看見仍為 2026-01-05。原本 build → Fact.check 僅排序時間戳，Report 再比較 available_at 與分析時間，兩處都未攔截未來期末。原測試 test_future_period 出現 DID NOT RAISE。現於 Fact.check 使用公布時間或首次看見時間的台北日期作上限，保留同日資料。回歸及整套測試已通過。來源實際公告時刻與休市日尚無外部驗證。
+
+## M01 資料基礎
+
+[完整 M01 實作與複查紀錄](M01_IMPLEMENTATION_NOTE.md)及[資料來源、授權與可得時間](M01_SOURCES.md)。CLI 新增 ingest、audit、backfill，使用 DuckDB PIT 資料庫。M00 的 doctor、demo 仍獨立於真實資料。M01 Gate 未完全通過。

@@ -8,6 +8,7 @@ pluggy==1.7.0
 pydantic==2.11.9
 pydantic_core==2.33.2
 Pygments==2.21.0
+pytz==2025.2
 pytest==8.4.2
 ruff==0.13.2
 setuptools==80.9.0

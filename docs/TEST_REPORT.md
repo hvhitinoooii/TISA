@@ -28,3 +28,32 @@ Windows x64，Python 3.12.10，TSIA 0.0.1，pytest 8.4.2，Ruff 0.13.2，Pydanti
 ```
 
 本機 Git 初始變更可用 `git show --stat HEAD` 重查，含原始四檔、設定、套件、測試與文件。
+
+## M01 驗收報告（2026-12-22）
+
+**Gate 未通過。** 程式檢查與來源授權分開判定。執行環境為 Windows Python 3.12.10、DuckDB 1.4.1、pytz 2025.2。指令沿用 README 的 $p，驗收使用 .venv-check。
+
+|指令或檢查|結果|
+|---|---|
+|pip check|PASS，No broken requirements found.|
+|python -m pytest -q|PASS，61 passed in 6.89s，含原有 40 項|
+|python -m ruff check .|PASS，All checks passed!|
+|python -m ruff format --check .|PASS，25 files already formatted|
+|python -m tsia.cli doctor 及 demo|PASS，原 DEMO 快照未改變|
+|python scripts/reconcile.py|PASS，兩市各 3 檔 × 3 日期，18 組 OHLC 相符。只讀現有本機樣本，Git 不含行情，無樣本無法重跑|
+|python -m tsia.cli ingest --source all|PASS，19 個來源回應、97,209 個紀錄鍵、9,705 筆含缺欄、0 批隔離|
+|python -m tsia.cli ingest --source twprice|PASS，再抓回傳 twprice UNCHANGED 0 0|
+|python -m tsia.cli audit|PASS，當次 exit 0；日期推移後可能因逾期失敗|
+|反轉 PIT SQL 比較|PASS，替身故意改為 >=，test_revision 在可得前一微秒斷言失敗，1 failed、13 deselected|
+|歷史回填|合成測試 PASS，已拒絕未審查、雜湊不符及重疊。真實多年批次 NOT_RUN，未取得授權檔案|
+|完整來源與授權|FAIL，S02、歷史主檔、完整日曆和財報覆蓋不足，詳 M01_SOURCES.md|
+
+兩套官方表的歷史對帳日期為 2025-01-02、01-03、01-06。上市 2330、2317、2454，上櫃 6488、8069、5347。另以列、欄互換方式逐一核對收盤值。這些比對不是歷史 OpenAPI 全流程驗證。上櫃月表的量採千股顯示，未把它與日表股數直接比較。
+
+T003–005 含錯市場、矛盾 OHLC、重複、未來期末、修訂先後。T006–007 部分涵蓋時區、週末與單位。T009 含集保提前可見負測試和逾期邊界。T011–012 含前導零、名稱歧義、歷史清單不可回推，真實退市案例 NOT_RUN。M02 起及 DAV 全數 NOT_RUN。
+
+```powershell
+& $p -c "import tsia.data.store as s,pytest;s.DDL=s.DDL.replace('available_at <= cutoff','available_at >= cutoff');raise SystemExit(pytest.main(['tests/integration/test_m01.py','-k','revision','--tb=line','-q']))"
+```
+
+故障與復測過程詳見 [M01 Implementation Note](M01_IMPLEMENTATION_NOTE.md)。Git 差異可用 git diff --stat e31f8eb HEAD 核對。
