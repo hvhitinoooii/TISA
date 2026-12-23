@@ -106,3 +106,10 @@ M01 完整 Gate 仍未通過。未完成項目見 ROADMAP。變更核對使用 g
 ## M01 富邦離線準備
 
 官方 ZIP 靜態結構及 CRC 檢查 PASS，7 份 Python 僅作 AST 檢查。內建 quick_validate.py 對專案版技能回傳 Skill is valid!；安裝前後位元組、僅兩份 Markdown 與文件連結檢查 PASS。驗證器使用隔離目錄中的 PyYAML 6.0.3。python -m pytest -q --tb=short 實測 100 passed in 11.48s。python -m ruff check . 及 python -m ruff format --check . 通過，33 個檔案格式一致。上述為離線檢查；券商服務、登入與行情測試 NOT_RUN，等待審核。下單功能不在範圍內。
+
+## M01 富邦對帳（2026-12-23）
+
+- PASS，獨立 SDK 執行 python -I scripts/fubon_probe.py，使用者登入、初始化成功，日 K 與法人各 18 組均符合基本結構與勾稽，已呼叫登出。無交易測試。
+- FAIL，官方完整對帳。獨立彙整狀態檔 36 個唯一鍵，日 K 15 MATCH、3 NO_REFERENCE，法人 6 MATCH、12 NO_REFERENCE。沒有 MISMATCH 或 ERROR。詳見 [M01_FUBON](M01_FUBON.md)。
+- PASS，python -m pytest -q --basetemp <全新專案暫存目錄> --tb=short，116 passed in 8.03s。新增 16 項 DEMO 測試包含缺列、單位、錯股、日期、買賣淨額、漏掉單組、錯欄及錯誤訊息遮蔽。ruff check . 與 ruff format --check . 通過，37 檔。
+- NOT_RUN，富邦歷史增量、修訂、PIT 保存與回放。授權及完整官方對帳前提未滿足。

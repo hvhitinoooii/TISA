@@ -1,0 +1,11 @@
+{
+  "login_method": "certificate",
+  "personal_id": "hidden_prompt",
+  "password": "hidden_prompt",
+  "certificate_path": "hidden_prompt",
+  "certificate_password": "optional_hidden_prompt",
+  "persist_credentials": false,
+  "allowed_data": ["historical_candles", "institutional_trades"],
+  "network_enabled": false,
+  "orders_enabled": false
+}

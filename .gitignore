@@ -12,6 +12,10 @@ runs/
 watchlists/
 *.local.*
 *.key
+*.pfx
+*.p12
+*.pem
+*.cer
 *.log
 *.duckdb
 *.parquet

@@ -1,0 +1,10 @@
+{
+  "audit/twprice.json": "409d89fe546ee27327964b15e89a0e48c894949f42cb93305a2ce3cfd41260b3",
+  "audit/otprice.json": "cc91797521c240f23d763e0ea67c43c739a0e6228e37f234920ae5527ec5a835",
+  "audit/otflow.json": "850474cd8b687ec7c4625a9b2daff371358c7f79d65b7615a089d0233d47c7b0",
+  "recheck/twstock.json": "dd44ecb0168a82232df45fe0e593e5c209055b341c21a3e4b07a8384ed8f4158",
+  "official-review-1223/twprice": "16354248b7f0105f27f897c73b102bd3db1093d262159b331df1cf5b9ccf7c0a",
+  "official-review-1223/otprice": "ead84144642154e36f15d598ac41cee04e1f64a2450e04fa25f787ed8f15f52a",
+  "official-review-1223/otflow": "662d6a5471f521f47f88e28c0fa9378da912bfcf9a4cb4e4d6f94cdbcfd0b21d",
+  "official-review-1223/twstock": "f0b1f222cc42b7ffe83d68e128235b308e883104fb28240e73f484b25967b2b9"
+}
